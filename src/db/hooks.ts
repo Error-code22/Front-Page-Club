@@ -1,5 +1,5 @@
 /** Reactive read hooks over the local Dexie database (UI reads ONLY from Dexie). */
-import { useMemo } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { db } from './dexie';
 import { META, getDeviceId } from './meta';
@@ -64,12 +64,17 @@ export function useDevicePreferences(): DevicePreferences {
 
 /** This device's id (creates one on first read). `null` while loading. */
 export function useDeviceId(): string | null {
-  const value = useLiveQuery(async () => {
-    const existing = await db.meta.get(META.deviceId);
-    if (existing && typeof existing.value === 'string') return existing.value;
-    return getDeviceId();
+  const [value, setValue] = useState<string | null>(null);
+  useEffect(() => {
+    let cancelled = false;
+    void getDeviceId().then((id) => {
+      if (!cancelled) setValue(id);
+    });
+    return () => {
+      cancelled = true;
+    };
   }, []);
-  return value ?? null;
+  return value;
 }
 
 /** Locally tracked open shift (set when opening, cleared when closing). */
