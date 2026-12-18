@@ -24,6 +24,7 @@ export interface CartLine {
 
 export interface CartState {
   lines: CartLine[];
+  payments: PaymentDraft[];
   discountCents: number;
   discountNote: string;
   customerId: string | null;
@@ -38,6 +39,7 @@ export const EMPTY_CART: CartState = {
   customerId: null,
   customerName: null,
   notes: '',
+  payments: [],
 };
 
 export interface HeldCart {

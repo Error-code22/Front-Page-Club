@@ -16,7 +16,12 @@ export const META = {
   closeShiftResultPrefix: 'close_shift_result:',
   lastAuthAt: 'last_auth_at',
   dashboardCachePrefix: 'dashboard_cache:',
+  heldCarts: 'held_carts',
 } as const;
+
+export function heldCartsKey(): string {
+  return META.heldCarts;
+}
 
 export function closeShiftResultKey(shiftId: string): string {
   return `${META.closeShiftResultPrefix}${shiftId}`;
