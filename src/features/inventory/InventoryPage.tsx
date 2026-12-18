@@ -76,7 +76,7 @@ export function InventoryPage(): JSX.Element {
               <Link to="/stock/spoilage" className="min-h-tap inline-flex items-center gap-2 border border-border text-fg px-3 py-2 rounded-xl font-semibold text-sm">
                 Spoilage
               </Link>
-              <Link to="/stock/stocktake" className="min-h-tap inline-flex items-center gap-2 border border-border text-fg px-3 py-2 rounded-xl font-semibold text-sm">
+              <Link to="/stock/count" className="min-h-tap inline-flex items-center gap-2 border border-border text-fg px-3 py-2 rounded-xl font-semibold text-sm">
                 Stock count
               </Link>
               <Link to="/stock/opening" className="min-h-tap inline-flex items-center gap-2 border border-border text-fg px-3 py-2 rounded-xl font-semibold text-sm">
