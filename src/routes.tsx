@@ -39,6 +39,19 @@ const CustomerDetailPage = lazy(() =>
 );
 const ShiftsPage = lazy(() => import('@/features/shifts').then((m) => ({ default: m.ShiftsPage })));
 
+// Wave 2 (T8) — sales history.
+const SalesPage = lazy(() => import('@/features/sales').then((m) => ({ default: m.SalesPage })));
+
+// Wave 3 (T9) — dashboard.
+const DashboardPage = lazy(() =>
+  import('@/features/dashboard').then((m) => ({ default: m.DashboardPage })),
+);
+
+// Wave 3 (T10) — alerts.
+const AlertsPage = lazy(() =>
+  import('@/features/alerts').then((m) => ({ default: m.AlertsPage })),
+);
+
 // Wave 2/3 (T11) — staff & settings.
 const StaffPage = lazy(() => import('@/features/staff').then((m) => ({ default: m.StaffPage })));
 const SettingsPage = lazy(() =>
@@ -106,6 +119,9 @@ export function AppRoutes(): JSX.Element {
         <Route path="customers" element={<CustomersPage />} />
         <Route path="customers/:id" element={<CustomerDetailRoute />} />
         <Route path="shifts" element={<ShiftsPage />} />
+        <Route path="sales" element={<SalesPage />} />
+        <Route path="dashboard" element={managerOnly(<DashboardPage />)} />
+        <Route path="alerts" element={managerOnly(<AlertsPage />)} />
 
         <Route path="settings" element={<SettingsPage />} />
         <Route path="sync" element={<SyncIssuesPage />} />
