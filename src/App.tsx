@@ -1,13 +1,42 @@
-import { env } from '@/lib/env';
+import { useEffect } from 'react';
+import { BrowserRouter } from 'react-router-dom';
+import { AuthProvider } from '@/auth';
+import { ToastProvider } from '@/components';
+import { useDevicePreferences } from '@/db/hooks';
+import { applyTheme } from '@/lib/preferences';
+import { ErrorBoundary } from '@/app/ErrorBoundary';
+import { ensureServiceWorker } from '@/app/swRegistration';
+import { AppRoutes } from '@/routes';
 
-/** Placeholder shell — replaced by the app shell (task T12). */
-export default function App() {
+/** Applies the per-device theme (dark default) whenever preferences change. */
+function ThemeSync(): null {
+  const { theme } = useDevicePreferences();
+  useEffect(() => {
+    applyTheme(theme);
+  }, [theme]);
+  return null;
+}
+
+export default function App(): JSX.Element {
+  useEffect(() => {
+    void ensureServiceWorker();
+    try {
+      void navigator.storage?.persist?.();
+    } catch {
+      // Storage API unavailable — StorageWarning handles the visible hint.
+    }
+  }, []);
+
   return (
-    <main className="flex min-h-screen items-center justify-center p-6">
-      <div className="text-center">
-        <h1 className="text-2xl font-bold text-brand">{env.appName}</h1>
-        <p className="mt-2 text-sm text-muted">App shell coming up…</p>
-      </div>
-    </main>
+    <ErrorBoundary>
+      <ToastProvider>
+        <AuthProvider>
+          <ThemeSync />
+          <BrowserRouter>
+            <AppRoutes />
+          </BrowserRouter>
+        </AuthProvider>
+      </ToastProvider>
+    </ErrorBoundary>
   );
 }
