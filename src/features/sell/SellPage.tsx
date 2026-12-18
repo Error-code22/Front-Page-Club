@@ -117,7 +117,11 @@ export function SellPage(): JSX.Element {
             />
           </div>
           <div className="lg:col-span-5 flex h-full flex-col">
-            <CartSheet open onClose={() => {}} onCharge={handleCharge} />
+            <CartSheet
+              open={cart.lines.length > 0}
+              onClose={() => clearCart()}
+              onCharge={handleCharge}
+            />
           </div>
         </div>
       </div>
