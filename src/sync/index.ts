@@ -1,28 +1,14 @@
 /**
- * TEMPORARY Phase 0 stub — task T2 (sync-engine) replaces everything in
- * `src/sync/**` with the real implementation. Kept only so parallel Wave 1
- * tasks (auth) can compile against the documented `@/sync` barrel.
+ * Sync barrel — everything that moves data between Dexie and Supabase.
+ * See docs/CONTRACTS.md §4 for the full contract.
  */
-import type { SyncNowResult, SyncStatus } from '@/types/domain';
-
-export function startSync(): void {}
-
-export function stopSync(): void {}
-
-export async function syncNow(): Promise<SyncNowResult> {
-  return { ok: false, error: 'Sync engine not installed yet' };
-}
-
-export async function pullAll(): Promise<void> {}
-
-export function useSyncStatus(): SyncStatus {
-  return {
-    online: true,
-    syncing: false,
-    pendingCount: 0,
-    failedCount: 0,
-    unsyncedSalesCount: 0,
-    lastSyncAt: null,
-    lastError: null,
-  };
-}
+export { enqueueCreateSale, enqueueOpenShift, enqueueCloseShift, enqueueAddCustomer,
+  enqueueRecordTabPayment, retryOutboxItem, dismissOutboxItem, exportUnsyncedSales,
+  buildUnsyncedSalesJson, OUTBOX_CHANGED_EVENT } from './outbox';
+export type { CreateSaleEnqueueResult } from './outbox';
+export { startSync, stopSync, syncNow, processOutboxOnce, classifyError, backoffDelayMs } from './engine';
+export type { ErrorClass, ProcessOutboxResult } from './engine';
+export { pullAll } from './pull';
+export { useSyncStatus, useClockDriftWarning } from './status';
+export { startRealtime, stopRealtime, useRealtimeEvent, ALERT_EVENT, DATA_CHANGED_EVENT } from './realtime';
+export type { DataChangedTable, DataChangedDetail } from './realtime';
