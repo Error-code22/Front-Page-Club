@@ -39,3 +39,4 @@ coverage/
 
 # misc
 *.zip
+supabase/.temp/
