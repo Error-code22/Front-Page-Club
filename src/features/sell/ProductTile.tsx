@@ -59,6 +59,13 @@ export const ProductTile = memo(function ProductTile({
       `}
     >
       <div className="flex flex-col gap-1">
+        {product.image_url && (
+          <img
+            src={product.image_url}
+            alt={product.name}
+            className="h-24 w-full object-cover rounded-t-xl bg-surface-3"
+          />
+        )}
         <div className="flex items-center justify-between gap-2">
           <h3 className="font-semibold leading-snug text-base group-hover:text-brand transition-colors">{product.name}</h3>
           <button

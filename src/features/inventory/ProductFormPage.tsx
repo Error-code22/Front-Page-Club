@@ -11,6 +11,7 @@ import { supabase } from '@/lib/supabase';
 import { parseAmountToCents, fromCents } from '@/lib/money';
 import { parseQuantity } from '@/lib/quantity';
 import { friendlyError } from '@/lib/errors';
+import { uploadProductImage, deleteProductImage } from '@/lib/storage';
 import { db } from '@/db/dexie';
 import { z } from 'zod';
 import type { ProductRow, CategoryRow } from '@/types/db';
@@ -46,6 +47,11 @@ export function ProductFormPage({ productId }: ProductFormPageProps): JSX.Elemen
   const [creatingCategory, setCreatingCategory] = useState(false);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
+
+  // ---------- image ----------
+  const [imageFile, setImageFile] = useState<File | null>(null);
+  const [imagePreview, setImagePreview] = useState<string | null>(null);
+  const [removeExistingImage, setRemoveExistingImage] = useState(false);
 
   const [form, setForm] = useState<FormValues>({
     name: '',
@@ -107,6 +113,10 @@ export function ProductFormPage({ productId }: ProductFormPageProps): JSX.Elemen
         ...prev,
         cost: fromCents(Math.round(costRow.cost_price * 100)).toString(),
       }));
+    }
+    // Show existing image preview when editing.
+    if (row.image_url) {
+      setImagePreview(row.image_url);
     }
     setLoading(false);
   }, [productId, role]);
@@ -255,6 +265,31 @@ export function ProductFormPage({ productId }: ProductFormPageProps): JSX.Elemen
       }
 
       await db.products.put(saved);
+
+      // ---------- image upload / removal ----------
+      let imageUrl: string | null = null;
+      if (removeExistingImage && saved.image_url) {
+        await deleteProductImage(saved.image_url);
+        imageUrl = null;
+      } else if (imageFile) {
+        const uploaded = await uploadProductImage(saved.id, imageFile);
+        imageUrl = uploaded.publicUrl;
+      } else {
+        imageUrl = saved.image_url ?? null;
+      }
+
+      if (imageUrl !== saved.image_url) {
+        const { error: imgErr } = await supabase
+          .from('products')
+          .update({ image_url: imageUrl })
+          .eq('id', saved.id);
+        if (imgErr) {
+          setError(friendlyError(imgErr, role));
+          setSaving(false);
+          return;
+        }
+        await db.products.put({ ...saved, image_url: imageUrl });
+      }
 
       if (costCents !== null) {
         const { error: costErr } = await supabase
@@ -468,6 +503,51 @@ export function ProductFormPage({ productId }: ProductFormPageProps): JSX.Elemen
               placeholder="e.g. BEER-001"
             />
           </div>
+        </div>
+
+        {/* Product image */}
+        <div className="space-y-3">
+          <label className="block text-xs text-muted mb-1">Product image</label>
+          <div className="flex items-start gap-3">
+            {imagePreview && (
+              <img
+                src={imagePreview}
+                alt={form.name}
+                className="w-24 h-24 rounded-xl object-cover border border-border bg-surface-2"
+              />
+            )}
+            <div className="flex-1">
+              <input
+                id="product-image"
+                type="file"
+                accept="image/jpeg,image/png,image/webp,image/gif"
+                onChange={(e) => {
+                  const file = e.target.files?.[0] ?? null;
+                  setImageFile(file);
+                  if (file) {
+                    setImagePreview(URL.createObjectURL(file));
+                    setRemoveExistingImage(false);
+                  }
+                }}
+                className="block w-full text-sm text-muted file:mr-4 file:py-2 file:px-4 file:rounded-full file:border-0 file:text-sm file:font-semibold file:bg-brand file:text-brand-fg"
+              />
+              {imagePreview && !imageFile && (
+                <p className="text-[11px] text-muted mt-1">Current image</p>
+              )}
+              {product?.image_url && !removeExistingImage && !imageFile && (
+                <button
+                  type="button"
+                  onClick={() => setRemoveExistingImage(true)}
+                  className="text-xs text-danger underline underline-offset-4 hover:text-danger"
+                >
+                  Remove image
+                </button>
+              )}
+            </div>
+          </div>
+          <p className="text-[11px] text-muted">
+            Max 5 MB. JPG, PNG, WEBP or GIF. Image shows on product tiles and receipts.
+          </p>
         </div>
 
         <div className="flex items-start gap-2">
