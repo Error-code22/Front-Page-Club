@@ -1,0 +1,107 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/*
+ * Design tokens. Dark theme is the default (html.dark).
+ * Light theme = html without the `dark` class.
+ */
+:root {
+  --c-bg: 11 15 20;
+  --c-surface: 20 26 35;
+  --c-surface-2: 28 36 48;
+  --c-surface-3: 38 48 64;
+  --c-border: 51 65 85;
+  --c-fg: 241 245 249;
+  --c-muted: 148 163 184;
+  --c-brand: 245 158 11;
+  --c-brand-fg: 17 24 39;
+  --c-brand-soft: 76 47 12;
+  --c-success: 34 197 94;
+  --c-warning: 250 204 21;
+  --c-danger: 248 113 113;
+  color-scheme: dark;
+}
+
+html:not(.dark) {
+  --c-bg: 245 247 250;
+  --c-surface: 255 255 255;
+  --c-surface-2: 241 244 248;
+  --c-surface-3: 226 232 240;
+  --c-border: 203 213 225;
+  --c-fg: 15 23 42;
+  --c-muted: 71 85 105;
+  --c-brand: 217 119 6;
+  --c-brand-fg: 255 255 255;
+  --c-brand-soft: 254 243 199;
+  --c-success: 22 163 74;
+  --c-warning: 202 138 4;
+  --c-danger: 220 38 38;
+  color-scheme: light;
+}
+
+@layer base {
+  html {
+    -webkit-tap-highlight-color: transparent;
+    font-size: 16px;
+  }
+
+  body {
+    @apply bg-bg text-fg antialiased;
+    font-family:
+      system-ui,
+      -apple-system,
+      'Segoe UI',
+      Roboto,
+      'Helvetica Neue',
+      Arial,
+      sans-serif;
+    overscroll-behavior-y: none;
+  }
+
+  button,
+  a,
+  input,
+  select,
+  textarea {
+    touch-action: manipulation;
+  }
+
+  :focus-visible {
+    outline: 2px solid rgb(var(--c-brand));
+    outline-offset: 2px;
+  }
+
+  /* Hide number input spinners: we use our own NumberPad. */
+  input[type='number']::-webkit-outer-spin-button,
+  input[type='number']::-webkit-inner-spin-button {
+    -webkit-appearance: none;
+    margin: 0;
+  }
+  input[type='number'] {
+    -moz-appearance: textfield;
+  }
+}
+
+@layer utilities {
+  .num {
+    font-variant-numeric: tabular-nums;
+  }
+
+  .safe-bottom {
+    padding-bottom: env(safe-area-inset-bottom, 0px);
+  }
+
+  .safe-top {
+    padding-top: env(safe-area-inset-top, 0px);
+  }
+
+  .no-scrollbar::-webkit-scrollbar {
+    display: none;
+  }
+
+  .no-scrollbar {
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+  }
+}
