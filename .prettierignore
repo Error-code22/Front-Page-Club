@@ -1,0 +1,8 @@
+dist
+coverage
+node_modules
+supabase/schema.sql
+supabase/seed_demo.sql
+PROMPT.md
+README.md
+package-lock.json
