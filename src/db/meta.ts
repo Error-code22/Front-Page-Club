@@ -17,10 +17,15 @@ export const META = {
   lastAuthAt: 'last_auth_at',
   dashboardCachePrefix: 'dashboard_cache:',
   heldCarts: 'held_carts',
+  favouriteProducts: 'favourite_products',
 } as const;
 
 export function heldCartsKey(): string {
   return META.heldCarts;
+}
+
+export function favouriteProductsKey(): string {
+  return META.favouriteProducts;
 }
 
 export function closeShiftResultKey(shiftId: string): string {

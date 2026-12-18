@@ -6,7 +6,8 @@
  * Dexie `meta` under `held_carts` so they survive a reload.
  */
 import { useEffect, useSyncExternalStore } from 'react';
-import { heldCartsKey, getMeta, setMeta } from '@/db/meta';
+import { db } from '@/db/dexie';
+import { favouriteProductsKey, heldCartsKey, getMeta, setMeta } from '@/db/meta';
 import {
   computeSubtotalCents,
   computeTotalCents,
@@ -225,6 +226,16 @@ export function useCartStore(): CartStoreSnapshot {
     void loadHeld();
   }, []);
   return snapshot;
+}
+
+/** Toggle a product in the locally stored favourites list. */
+export async function toggleFavourite(productId: string): Promise<void> {
+  await db.transaction('rw', db.meta, async () => {
+    const row = await db.meta.get(favouriteProductsKey());
+    const favs: string[] = Array.isArray(row?.value) ? row.value : [];
+    const next = favs.includes(productId) ? favs.filter((id) => id !== productId) : [...favs, productId];
+    await db.meta.put({ key: favouriteProductsKey(), value: next });
+  });
 }
 
 /** Pure cart helpers (testable without React). */
