@@ -1,134 +1,113 @@
 # Setup Guide — Front Page Club POS
 
-**Audience:** Club owner / IT person setting up the system for the first time  
-**Prerequisites:** A Supabase project, Node.js 20+, Git
+**Audience:** Owner / IT person setting the system up from scratch  
+**Prerequisites:** A Supabase project, Node.js 20+, Git, Supabase CLI (for Edge Functions)
 
 ---
 
-## 1. Create the Supabase Project
+## 1. Database (Supabase)
 
-1. Log in to [supabase.com](https://supabase.com) and create a new project named "Front Page Club".
-2. Note the project ref (e.g. `ifpltjufzgklulultqcj`) from the dashboard URL.
-3. Go to **Settings → API** and copy:
-   - Project URL → `VITE_SUPABASE_URL`
-   - `anon public` key → `VITE_SUPABASE_ANON_KEY` (the JWT-format key starting with `eyJ...`)
+1. Create a project at [supabase.com](https://supabase.com) and note its project ref.
+2. **SQL Editor** → paste all of `supabase/schema.sql` → **Run**. This creates the full database
+   (tables, RLS, RPCs, views, triggers) and **already includes migration 002** (price-mismatch
+   `payment_difference` + idempotent `close_shift` / `record_tab_payment`).
+3. **Fresh projects: do not run `supabase/migrations/002_sync_safety.sql`.** It is only for projects
+   created before sync-safety existed — same for `supabase/migrations/004_receipt_payment_difference.sql`
+   (adds `payment_difference` to `get_receipt`). Older projects should run any unapplied files in
+   `supabase/migrations/` (`002`, then `004`; `003` is the cron template in step 5).
+4. Optional: `supabase/seed_demo.sql` (demo products/stock) and `supabase/storage.sql`
+   (public `product-images` bucket for product image uploads).
 
 ---
 
-## 2. Clone and Configure the App
+## 2. Owner Account & Sign-ups
+
+1. **Authentication → Users → Add user**: create your owner account (email + password). The first
+   user automatically becomes `owner`; later users default to `cashier`.
+2. **Authentication → Sign In / Providers**: turn **OFF** "Allow new users to sign up". Staff
+   accounts are created only by the owner from the Staff screen (via the `create-staff` function).
+
+---
+
+## 3. App `.env`
 
 ```powershell
-git clone <your-repo-url> Front-Page-Club
+git clone https://github.com/Error-code22/Front-Page-Club.git Front-Page-Club
 cd Front-Page-Club
 npm install
+Copy-Item .env.example .env
 ```
 
-Create `.env` in the project root:
+From **Project Settings → API**, fill in `.env`:
 
 ```
 VITE_SUPABASE_URL=https://<your-project-ref>.supabase.co
-VITE_SUPABASE_ANON_KEY=<paste-the-anon-key>
+VITE_SUPABASE_ANON_KEY=<anon / publishable key>
 VITE_APP_NAME=Front Page Club
-# Optional — enables push notifications:
-VITE_VAPID_PUBLIC_KEY=<from `npx web-push generate-vapid-keys`>
+VITE_VAPID_PUBLIC_KEY=<optional; public key from `npx web-push generate-vapid-keys`>
 ```
 
-> **Never** commit `.env`. It is gitignored. The `service_role` key must never go in `.env` or the client.
+> **Never** commit `.env` (it is gitignored). The `service_role` key must never go in `.env`, the app
+> bundle or git — it belongs only in Edge Function secrets.
 
 ---
 
-## 3. Apply the Database Schema
+## 4. Deploy Edge Functions & Webhook
 
-Open the Supabase dashboard → **SQL Editor** → paste the full contents of `supabase/schema.sql` → **Run**.
+1. Generate push keys if you want notifications: `npx web-push generate-vapid-keys`. Put the public
+   key in `.env` as `VITE_VAPID_PUBLIC_KEY`.
+2. Link and set secrets (replace placeholders; never commit real values):
 
-This creates:
+```powershell
+npx supabase login
+npx supabase link --project-ref <your-project-ref>
+npx supabase secrets set WEBHOOK_SECRET=<long-random-string> VAPID_PUBLIC_KEY=<public> VAPID_PRIVATE_KEY=<private> VAPID_SUBJECT=mailto:owner@example.com
+# Optional extras: RESEND_API_KEY + NOTIFY_FROM_EMAIL (email), AT_USERNAME + AT_API_KEY (+ AT_SENDER_ID) (SMS), APP_URL
+```
 
-- Tables: `profiles`, `customers`, `shifts`, `sales`, `payments`, `sale_items`, `products`, `categories`, `product_costs`, `stock_levels`, `stock_movements`, `settings`, `alerts`, `audit_log`, `push_subscriptions`
-- RPCs: `add_stock_movement`, `stocktake_count`, `open_shift`, `close_shift`, `record_tab_payment`, `create_sale`, `void_sale`, `get_customer_balances`, `acknowledge_alert`
-- RLS policies and triggers for all tables
+3. Deploy both functions:
 
----
+```powershell
+npx supabase functions deploy notify-owners --no-verify-jwt
+npx supabase functions deploy create-staff
+```
 
-## 4. Enable Product Images (Optional)
+4. **Database → Webhooks → Create**: table `public.alerts`, event **Insert**, type
+   **Supabase Edge Function** → `notify-owners`, HTTP header
+   `x-webhook-secret: <the same WEBHOOK_SECRET>`.
 
-The app supports product images on tiles. To enable:
-
-1. Open Supabase dashboard → **SQL Editor** → paste `supabase/storage.sql` → **Run**.
-2. This creates the public `product-images` bucket with RLS policies.
-3. In the app, go to **Stock → Add product** and upload an image.
-
----
-
-## 5. Create the Owner Account
-
-1. Supabase dashboard → **Authentication → Users → Add user**.
-2. Enter email and password, check "Confirm email" (or confirm via the email link).
-3. The `handle_new_user` trigger creates a `profiles` row with `role = 'owner'` (first user) or `cashier` (subsequent users).
-4. If you need to change a user's role to owner, do it directly in the `profiles` table or via the Staff screen once another owner exists.
+Full secret reference: `supabase/functions/README.md`.
 
 ---
 
-## 6. Run the App
+## 5. Alert Sweep Cron (migration 003 template)
+
+`notify-owners` sends low-stock alerts on webhook. Calling it with `{"mode":"sweep"}` retries alerts
+still having `processed_at IS NULL`; alerts older than 24h are marked processed without sending.
+
+1. Enable `pg_cron` and `pg_net` in **Database → Extensions**.
+2. Open `supabase/migrations/003_alert_sweep_cron.sql`, replace `<PROJECT_REF>` and
+   `<WEBHOOK_SECRET>`, and run the whole file in the **SQL Editor**. It calls the function with
+   `{"mode":"sweep"}` every 5 minutes. This file is only a template — never commit a filled-in copy.
+3. Verify:
+
+```sql
+select jobid, jobname, schedule, active from cron.job where jobname = 'notify-owners-sweep';
+```
+
+---
+
+## 6. Run & First-Time Checklist
 
 ```powershell
 npm run dev
 ```
 
-Open **http://localhost:5173** and log in with the owner account.
+Open **http://localhost:5173** and log in as the owner:
 
----
-
-## 7. First-Time Setup Checklist
-
-- [ ] Log in as owner
-- [ ] Go to **Settings → Club** and set club name, receipt footer, low-stock threshold
-- [ ] Go to **Stock → Opening stock** and import your product CSV (or add products manually)
-- [ ] Go to **Shifts → Open shift** with your opening float
-- [ ] Go to **Sell** and make your first sale
-- [ ] Install the PWA: Chrome → install button, or iOS Safari → Share → Add to Home Screen
-- [ ] Go to **Settings → Device → Notifications** and enable push (requires VAPID key)
-
----
-
-## 7.5. Alert Delivery & Sweep Cron (Optional but Recommended)
-
-`notify-owners` sends low-stock alerts by push/email/SMS. It is called two ways:
-
-1. **Webhook** — Supabase Database Webhook on `INSERT` into `public.alerts` (header `x-webhook-secret`).
-2. **Sweep** — `POST { "mode": "sweep" }` with the same header. It retries any alert where
-   `processed_at IS NULL`; alerts older than 24h are marked processed without sending.
-
-An alert is marked processed only when a channel actually delivered, when no channel is configured,
-or when no recipient is reachable. A failed recipient lookup or a failed delivery leaves
-`processed_at` NULL so the sweep retries it.
-
-**Run the sweep every 5 minutes** (template: `supabase/migrations/003_alert_sweep_cron.sql`):
-
-1. Deploy `notify-owners` (see `supabase/functions/README.md`).
-2. Enable `pg_cron` and `pg_net` in **Database → Extensions**.
-3. Open `supabase/migrations/003_alert_sweep_cron.sql`, replace `<PROJECT_REF>` and
-   `<WEBHOOK_SECRET>` with your project ref and secret (never commit real values), and run it in
-   the **SQL Editor**.
-4. Verify: `select jobid, jobname, schedule, active from cron.job where jobname = 'notify-owners-sweep';`
-
----
-
-## 8. Environment Variables Reference
-
-| Variable                 | Required    | Description                                           |
-| ------------------------ | ----------- | ----------------------------------------------------- |
-| `VITE_SUPABASE_URL`      | Yes         | Supabase project URL                                  |
-| `VITE_SUPABASE_ANON_KEY` | Yes         | Anon key (JWT format)                                 |
-| `VITE_APP_NAME`          | No          | Display name (default: "Front Page Club")             |
-| `VITE_VAPID_PUBLIC_KEY`  | No          | VAPID public key for push notifications               |
-| `VITE_VAPID_PRIVATE_KEY` | Server only | Used by `notify-owners` edge function (not in client) |
-
----
-
-## 9. Generating VAPID Keys (for Push Notifications)
-
-```powershell
-npx web-push generate-vapid-keys
-```
-
-Add the public key to `.env` as `VITE_VAPID_PUBLIC_KEY`. The private key goes in your Supabase edge function environment (`notify-owners`).
+- [ ] **Settings → Club**: club name, receipt footer, low-stock threshold
+- [ ] **Stock → Opening stock**: import your product CSV (or add products manually)
+- [ ] **Shifts → Open shift** with the opening float, then make a test sale on **Sell**
+- [ ] Install the PWA (Chrome install button, or iOS Safari → Share → Add to Home Screen)
+- [ ] **Settings → Device**: enable notifications on the tablet
+- [ ] Production hosting: see `docs/DEPLOY.md`
