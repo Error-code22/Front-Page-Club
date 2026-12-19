@@ -53,39 +53,43 @@ export const ProductTile = memo(function ProductTile({
       onClick={handleClick}
       onKeyDown={(event) => { if (event.key === 'Enter') handleClick(); }}
       className={`
-        flex flex-col gap-2 rounded-xl border border-border bg-surface-2 text-fg
+        flex min-w-0 flex-col overflow-hidden rounded-xl border border-border bg-surface-2 text-fg
         active:bg-surface-3 transition-colors focus:outline-none focus-2 focus-2-ring focus-2-ring-brand
         group min-h-[104px]
       `}
     >
-      <div className="flex flex-col gap-1">
-        {product.image_url && (
-          <img
-            src={product.image_url}
-            alt={product.name}
-            className="h-24 w-full object-cover rounded-t-xl bg-surface-3"
-          />
-        )}
-        <div className="flex items-center justify-between gap-2">
-          <h3 className="font-semibold leading-snug text-base group-hover:text-brand transition-colors">{product.name}</h3>
+      {product.image_url && (
+        <img
+          src={product.image_url}
+          alt={product.name}
+          loading="lazy"
+          onError={(event) => { event.currentTarget.style.display = 'none'; }}
+          className="h-24 w-full shrink-0 object-cover bg-surface-3"
+        />
+      )}
+      <div className="flex min-w-0 flex-1 flex-col gap-2 p-3">
+        <div className="flex items-start justify-between gap-2">
+          <h3 className="min-w-0 flex-1 break-words font-semibold leading-snug text-base group-hover:text-brand transition-colors">{product.name}</h3>
           <button
             type="button"
             onClick={handleFavourite}
             aria-label={favourite ? 'Remove from favourites' : 'Add to favourites'}
             className={`
-              flex h-8 w-8 items-center justify-center rounded-lg text-base transition-colors active:scale-95
+              flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-base transition-colors active:scale-95
               ${favourite ? 'bg-amber/20 text-amber-600 dark:text-amber-400' : 'bg-surface-3 text-muted'}
             `}
           >
             {favourite ? '★' : '☆'}
           </button>
         </div>
-        <div className="flex items-end gap-1">
-          <span className="num text-xl font-bold">{formatKES(Math.round(product.price * 100))}</span>
+        <div className="flex flex-wrap items-end gap-1">
+          <span className="num whitespace-nowrap text-xl font-bold">{formatKES(Math.round(product.price * 100))}</span>
           <span className="text-xs text-muted">{product.unit}</span>
         </div>
-        <Badge color={badgeColor} size="md">{badge}</Badge>
-        {product.barcode && <span className="text-[11px] text-muted">{product.barcode}</span>}
+        <div className="mt-auto">
+          <Badge color={badgeColor} size="md">{badge}</Badge>
+        </div>
+        {product.barcode && <span className="truncate text-[11px] text-muted">{product.barcode}</span>}
       </div>
     </article>
   );

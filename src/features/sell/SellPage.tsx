@@ -4,7 +4,7 @@ import { Button, PageHeader, useToast } from '@/components';
 import { useAuth } from '@/auth';
 import { useProducts, useSettings, useOpenShift, useDevicePreferences } from '@/db/hooks';
 import type { ProductRow } from '@/types/db';
-import { getCartSnapshot, addProduct, clearCart, toggleFavourite } from './cartStore';
+import { useCartStore, addProduct, clearCart, toggleFavourite } from './cartStore';
 import { enqueueCreateSale } from '@/sync';
 import { ProductGrid } from './ProductGrid';
 import { CartSheet } from './CartSheet';
@@ -18,7 +18,7 @@ import type { LocalSale, CreateSaleInput } from '@/types/domain';
 
 export function SellPage(): JSX.Element {
   const { status, profile, role } = useAuth();
-  const snap = getCartSnapshot();
+  const snap = useCartStore();
   const { cart, totals } = snap;
   const settings = useSettings();
   const openShift = useOpenShift();
@@ -109,24 +109,18 @@ export function SellPage(): JSX.Element {
     <div className="flex flex-col h-full">
       <div className="flex-1 overflow-y-auto p-3 sm:p-4">
         <PageHeader title="Sell" subtitle={cart.lines.length > 0 ? formatKES(totals.totalCents) + ' total in cart' : undefined} />
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-4">
-          <div className={`lg:col-span-${cart.lines.length > 0 ? 7 : 12}`}>
-            <ProductGrid
-              onAdd={handleAdd}
-              onToggleFavourite={toggleFavourite}
-            />
-          </div>
-          {cart.lines.length > 0 && (
-            <div className="lg:col-span-5 flex h-full flex-col">
-              <CartSheet
-                open
-                onClose={() => clearCart()}
-                onCharge={handleCharge}
-              />
-            </div>
-          )}
+        <div className="min-w-0">
+          <ProductGrid
+            onAdd={handleAdd}
+            onToggleFavourite={toggleFavourite}
+          />
         </div>
       </div>
+      <CartSheet
+        open={cart.lines.length > 0}
+        onClose={() => clearCart()}
+        onCharge={handleCharge}
+      />
       {phase === 'success' && sale && (
         <SaleSuccess sale={sale} onPrint={() => window.print()} onShare={handleShare} onNewSale={handleNewSale} />
       )}

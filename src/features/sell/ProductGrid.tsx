@@ -48,7 +48,7 @@ export function ProductGrid({ onAdd, onToggleFavourite }: ProductGridProps): JSX
   ], [categories, favourites.size]);
 
   return (
-    <section className="flex flex-col gap-4">
+    <section className="flex min-w-0 flex-col gap-4">
       <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-3">
         <SearchBox
           value={search}
@@ -72,9 +72,9 @@ export function ProductGrid({ onAdd, onToggleFavourite }: ProductGridProps): JSX
           })}
         </div>
       </div>
-      <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3">
+      <div className="grid min-w-0 grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-3">
         {filtered.length === 0 ? (
-          <div className="col-span-4 flex flex-col items-center justify-center py-10 text-muted">
+          <div className="col-span-full flex flex-col items-center justify-center py-10 text-muted">
             No products found
           </div>
         ) : (

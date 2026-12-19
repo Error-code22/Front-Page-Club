@@ -8,9 +8,7 @@ import { Sheet } from '@/components';
 import { Button, useToast } from '@/components';
 import { useAuth } from '@/auth';
 import { useOpenShift, useAvailableStock } from '@/db/hooks';
-import {
-  getCartSnapshot, setQuantity, removeLine, setCustomer, setDiscount, setPayments,
-} from './cartStore';
+import { useCartStore, setQuantity, removeLine, setCustomer, setDiscount, setPayments } from './cartStore';
 import { enqueueAddCustomer } from '@/sync';
 import { CartLineItem } from './CartLineItem';
 import { QuantityPadSheet } from './QuantityPadSheet';
@@ -26,7 +24,7 @@ export interface CartSheetProps {
 }
 
 export function CartSheet({ open, onClose, onCharge }: CartSheetProps): JSX.Element | null {
-  const snap = getCartSnapshot();
+  const snap = useCartStore();
   const { cart, totals } = snap;
   const { role } = useAuth();
   const openShift = useOpenShift();

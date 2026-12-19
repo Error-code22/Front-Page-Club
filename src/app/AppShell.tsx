@@ -37,7 +37,7 @@ export function AppShell({ alertCount = 0 }: AppShellProps): JSX.Element {
       <SideNav role={role} alertCount={alertCount} />
       <div className="flex min-h-screen flex-col lg:pl-60">
         <TopBar />
-        <main className="mx-auto w-full max-w-6xl flex-1 pb-24 lg:pb-8">
+        <main className="mx-auto min-w-0 w-full max-w-6xl flex-1 pb-24 lg:pb-8">
           <Suspense fallback={<PageFallback />}>
             <Outlet context={outletContext} />
           </Suspense>
