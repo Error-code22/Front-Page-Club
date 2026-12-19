@@ -35,7 +35,7 @@ export function CustomersPage(): JSX.Element {
   const online = useOnline();
   const toast = useToast();
   const customersRaw = useCustomers();
-  const customers: CustomerRow[] = customersRaw ?? [];
+  const customers: CustomerRow[] = useMemo(() => customersRaw ?? [], [customersRaw]);
 
   const [search, setSearch] = useState('');
   const [balances, setBalances] = useState<CustomerBalance[]>([]);

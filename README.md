@@ -1,98 +1,109 @@
-# Club POS — starter kit
+# Front Page Club POS
 
-What's in here:
+An offline-first point-of-sale progressive web app (PWA) for **Front Page Club**, a small club in Kenya.
+Cashiers can keep selling when the internet drops; sales queue locally and sync automatically when the
+connection returns. Managers and owners get sales history, stock management, low-stock alerts, cash-up
+variances, a reporting dashboard and staff management — all backed by Supabase with role-based access
+(owner / manager / cashier). Currency is KES, timezone is Africa/Nairobi.
 
-```
-club-pos-kit/
-├─ PROMPT.md                  master prompt for opencode (orchestrator + subagents)
-├─ README.md                  this file
-└─ supabase/
-   ├─ schema.sql              the whole database (tables, security, functions, reports)
-   └─ seed_demo.sql           OPTIONAL fake drinks/stock for a test project
-```
+## Features
 
-The SQL was tested on a real Postgres with Supabase-style auth stubs: fresh install,
-role security (owner / manager / cashier), offline-safe sale retries, voids, stock
-counts, low-stock alerts firing once, and price changes while a tablet is offline.
+- **Installable PWA** — works on tablets, phones and desktops; offline shell and data via Dexie/IndexedDB.
+- **Reliable offline sync** — sales, shifts, customers and tab payments go through an outbox with retries;
+  catalogue and stock pull incrementally with a safe overlap so late rows are never missed.
+- **Sell screen** — touch-friendly product grid, cart, held carts, favourites, discounts (manager/owner),
+  cash / M-Pesa / card / tab payments, printable and shareable receipts.
+- **Stock** — restock, spoilage, stocktake, opening-stock CSV import, low/out-of-stock status.
+- **Sales history** — date range, cashier/payment/void filters, receipt viewer, voids (manager/owner,
+  online), "Price mismatch" flags from server-side totals, manager-only visibility for sensitive data.
+- **Dashboard** — revenue, payment split, profit, voids, staff performance, cash-up variances,
+  sales with price mismatches, CSV export, and a last-loaded cache for offline viewing.
+- **Customers & tabs** — balances, tab settlement, payment history.
+- **Shifts & cash-up** — opening float, expected vs counted cash, variance.
+- **Alerts** — low-stock alerts with optional Web Push, email (Resend) and SMS (Africa's Talking),
+  plus a retrying sweep.
+- **Staff & audit** — owner-only staff management via an Edge Function and an owner-only audit log.
 
----
+## Tech stack
 
-## Step 1 — Supabase (about 10 minutes)
+| Layer | Technology |
+| --- | --- |
+| UI | React 18, TypeScript, React Router, Tailwind CSS, lucide-react, Recharts |
+| Build / PWA | Vite 5, `vite-plugin-pwa` (injectManifest + Workbox), Vitest + Testing Library |
+| Local data | Dexie (IndexedDB) with `dexie-react-hooks` live queries |
+| Backend | Supabase: Postgres + RLS, Auth, Realtime, Edge Functions (Deno), Storage |
+| Validation | Zod at the sync boundary |
+| Tooling | ESLint, Prettier, TypeScript strict typecheck |
 
-1. Create a project at supabase.com (free is fine for building; use Pro when the club goes live
-   because free projects pause after a week of no use).
-2. **SQL Editor → New query** → paste all of `supabase/schema.sql` → **Run**.
-3. (Test project only) run `supabase/seed_demo.sql` to get 12 demo products with stock.
-4. **Authentication → Users → Add user** → create YOUR owner account (email + password).
-   The first account ever created automatically becomes the **owner**.
-5. **Authentication → Sign In / Providers** → turn **OFF** "Allow new users to sign up".
-   After this, staff accounts are only created by the owner inside the app.
-6. Copy from **Project Settings → API**: the Project URL and the `anon` public key.
-   (Never put the `service_role` key in the app. It only goes in Edge Function secrets.)
+## Documentation
 
-## Step 2 — Run the agent
+- [Setup Guide](docs/SETUP.md) — create the Supabase project, run the schema, create the owner, configure `.env`, deploy functions and webhooks.
+- [Deploy Guide](docs/DEPLOY.md) — build and host the static PWA (Cloudflare Pages, Netlify, etc.).
+- [User Guide](docs/USER_GUIDE.md) — how cashiers, managers and owners use the till.
+- [Assumptions](docs/ASSUMPTIONS.md) — decisions taken where the specification was open.
+- [Contracts](docs/CONTRACTS.md) — architecture and data contracts.
+- [Final Report](docs/FINAL_REPORT.md) — what was built and verified.
 
-```bash
-mkdir club-pos && cd club-pos
-# copy the contents of club-pos-kit/ into this folder (PROMPT.md, README.md, supabase/)
-git init
-opencode
-```
+## Quick start
 
-Then paste this as your first message in opencode (or save it as a command):
-
-> Read PROMPT.md fully, then supabase/schema.sql fully, then follow PROMPT.md exactly,
-> starting with Phase 0. Use subagents via the Task tool as described. Do not ask me questions.
-
-Tips for free Nemotron subagents:
-- If a subagent returns junk or half-done work, tell the orchestrator: "Reject it. Re-dispatch with the
-  exact error output and a smaller scope." The prompt already tells it to verify with
-  `typecheck + lint + test + build` after every task.
-- If the orchestrator itself is a weak model, run it wave by wave: "Do Phase 0 only", review,
-  then "Do Wave 1", review, and so on (the waves are in section 10 of PROMPT.md).
-- Review these parts yourself, they hurt most if wrong: `src/sync/**` (offline queue),
-  `src/lib/money.ts`, and anything touching roles. Everything else is easier to fix later.
-
-## Step 3 — Env + run
-
-Create `.env` in the app folder (the agent will also make `.env.example`):
-
-```
-VITE_SUPABASE_URL=https://YOUR-PROJECT.supabase.co
-VITE_SUPABASE_ANON_KEY=your-anon-key
-VITE_APP_NAME=Club POS
-VITE_VAPID_PUBLIC_KEY=   # filled in Step 4
-```
+Prerequisites: Node.js 20+, npm, and a Supabase project (see [Setup Guide](docs/SETUP.md)).
 
 ```bash
+git clone https://github.com/Error-code22/Front-Page-Club.git
+cd Front-Page-Club
 npm install
+```
+
+Create `.env` from `.env.example` and fill in your Supabase project URL and anon/publishable key:
+
+```bash
+cp .env.example .env      # Windows PowerShell: Copy-Item .env.example .env
+```
+
+Then start the dev server:
+
+```bash
 npm run dev
 ```
 
-## Step 4 — Notifications for owners (after the app works)
+> **Security:** only the Supabase anon/publishable key belongs in `.env` / this client. Never put the
+> `service_role` key in `.env`, the app bundle or git. Row Level Security enforces roles server-side.
+> The `service_role` key is used only by Edge Function secrets.
 
-1. Generate push keys: `npx web-push generate-vapid-keys` → public goes in `.env`,
-   private goes in Supabase secrets.
-2. Install the Supabase CLI, log in, link the project, then:
-   ```bash
-   supabase secrets set VAPID_PUBLIC_KEY=... VAPID_PRIVATE_KEY=... VAPID_SUBJECT=mailto:you@example.com WEBHOOK_SECRET=some-long-random-string
-   supabase functions deploy notify-owners create-staff
-   ```
-3. Supabase dashboard → **Database → Webhooks → Create**: table `alerts`, event `INSERT`,
-   type **Supabase Edge Functions** → `notify-owners`, add header `x-webhook-secret` = the same secret.
-4. Optional extras: email (Resend) and SMS (Africa's Talking) env vars are listed in PROMPT.md §7.1.
-   Push alone is enough to start. iPhones only get push after the PWA is added to the Home Screen.
+## Dev commands
 
-## Step 5 — Check the stuff only you can check
+| Command | What it does |
+| --- | --- |
+| `npm run dev` | Start the Vite dev server |
+| `npm run build` | Typecheck and build the production PWA into `dist/` |
+| `npm run preview` | Preview the production build locally |
+| `npm run typecheck` | Typecheck app, node and service-worker TypeScript configs |
+| `npm run lint` | Run ESLint |
+| `npm run test -- --run` | Run the Vitest suite once (`npm test` watches) |
+| `npm run format` | Format the repo with Prettier |
 
-These decide details the agent had to assume (it records its assumptions in `docs/ASSUMPTIONS.md`):
-- Does the club have a POS machine / printer? (Receipts print through the browser for now.)
-- Barcodes or tap-on-screen? (Both are supported.)
-- Do customers run tabs? (Supported.)
-- Real prices, categories and opening stock: use the CSV import screen, not the demo seed.
+Before committing, run: `npm run typecheck && npm run lint && npm run test -- --run && npm run build`.
 
-## Later: M-Pesa
+## Project structure
 
-`payments` already has the columns for STK Push (`mpesa_checkout_request_id`, `mpesa_receipt`,
-status `pending → confirmed`). Until then cashiers type the M-Pesa code, and a payment without a code
-is recorded as `pending` so the owner can see it needs confirming.
+```
+src/
+  features/      Screen-level modules (sell, sales, dashboard, stock, customers, shifts, staff, alerts, ...)
+  components/    Shared UI kit (Button, Badge, Modal, Sheet, Toast, ...)
+  db/            Dexie database, meta helpers, live-query hooks
+  sync/          Pull, outbox engine, payload schemas, realtime events, status
+  auth/          Session, role guards, lock screen
+  lib/           Money, time, env, storage, clipboard, errors
+  types/         Database row types and domain types
+  sw.ts          Service worker (precache, push, notification click)
+supabase/
+  schema.sql     Full database: tables, indexes, RLS, RPCs, views, triggers
+  migrations/    002 sync safety, 003 alert sweep cron template, 004 receipt payment_difference
+  functions/     Edge Functions (notify-owners, create-staff) and shared helpers
+  seed_demo.sql  Optional demo data for a test project
+docs/            Setup, deploy, user guide, contracts, assumptions, QA
+```
+
+## License
+
+Private project for Front Page Club. All rights reserved.

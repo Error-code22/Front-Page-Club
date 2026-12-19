@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
-import { render, screen, fireEvent } from '@testing-library/react';
+import { act, render, screen, fireEvent } from '@testing-library/react';
 import { ConfirmDialog } from './ConfirmDialog';
 import '@testing-library/jest-dom';
 
@@ -29,9 +29,11 @@ describe('ConfirmDialog', () => {
     expect(screen.getByRole('button', { name: 'Confirm' })).toBeInTheDocument();
   });
 
-  it('calls onConfirm when confirm clicked', () => {
+  it('calls onConfirm when confirm clicked', async () => {
     const { onConfirm } = renderDialog();
-    fireEvent.click(screen.getByRole('button', { name: 'Confirm' }));
+    await act(async () => {
+      fireEvent.click(screen.getByRole('button', { name: 'Confirm' }));
+    });
     expect(onConfirm).toHaveBeenCalledTimes(1);
   });
 
@@ -63,9 +65,11 @@ describe('ConfirmDialog', () => {
     expect(confirm).not.toBeDisabled();
   });
 
-  it('does not call confirm when requirements are unmet', () => {
+  it('does not call confirm when requirements are unmet', async () => {
     const { onConfirm } = renderDialog({ requireTypedText: 'DELETE' });
-    fireEvent.click(screen.getByRole('button', { name: 'Confirm' }));
+    await act(async () => {
+      fireEvent.click(screen.getByRole('button', { name: 'Confirm' }));
+    });
     expect(onConfirm).not.toHaveBeenCalled();
   });
 });

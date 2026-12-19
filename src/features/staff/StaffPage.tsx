@@ -84,7 +84,7 @@ export function StaffPage(): JSX.Element {
     };
   }, [role]);
 
-  const list = profiles ?? [];
+  const list = useMemo(() => profiles ?? [], [profiles]);
   const visible = useMemo(() => {
     if (!search) return list;
     const term = search.toLowerCase();

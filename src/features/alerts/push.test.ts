@@ -8,7 +8,7 @@ import {
   savePushSubscription,
   updateNotifyLowStock,
   urlBase64ToUint8Array,
-} from './push';
+} from './pushHelpers';
 
 const envMock = vi.hoisted(() => ({
   vapidPublicKey: 'dummy-public-key',
