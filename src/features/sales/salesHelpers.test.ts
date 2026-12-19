@@ -117,6 +117,12 @@ describe('serverSaleToListItem', () => {
     expect(item.cashierName).toBe('Mary');
     expect(item.source).toBe('server');
     expect(item.badge).toBe('Synced');
+    expect(item.paymentDifferenceCents).toBe(0);
+  });
+
+  it('carries a non-zero payment_difference in cents', () => {
+    const item = serverSaleToListItem(serverSale({ payment_difference: '-12.50' }));
+    expect(item.paymentDifferenceCents).toBe(-1250);
   });
 });
 

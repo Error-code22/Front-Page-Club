@@ -4,8 +4,9 @@
  * with Print / Share and (manager, online) Void entry points.
  */
 import { useCallback, useEffect, useState } from 'react';
-import { Button, EmptyState, SkeletonRows, useToast } from '@/components';
+import { Badge, Button, EmptyState, SkeletonRows, useToast } from '@/components';
 import { Modal } from '@/components/Modal';
+import { formatDifferenceCents } from '@/lib/paymentMismatch';
 import { supabase } from '@/lib/supabase';
 import { withTimeout, friendlyError } from '@/lib/errors';
 import { receiptToText } from '@/features/sell/receiptText';
@@ -23,6 +24,8 @@ export interface ReceiptViewerProps {
   paperWidth: '58' | '80';
   /** Whether the Void button may be shown (manager/owner, online, not voided). */
   canVoid: boolean;
+  /** Manager/owner only: show the "Price mismatch" badge when payment_difference is non-zero. */
+  canSeeMismatch?: boolean;
   onVoid: (sale: {
     id: string; receiptNo: number | null; totalCents: number; cashierName: string | null;
   }) => void;
@@ -35,6 +38,7 @@ export function ReceiptViewer({
   ctx,
   paperWidth,
   canVoid,
+  canSeeMismatch = false,
   onVoid,
 }: ReceiptViewerProps): JSX.Element {
   const [data, setData] = useState<ReceiptData | null>(null);
@@ -99,6 +103,13 @@ export function ReceiptViewer({
         />
       ) : data ? (
         <>
+          {canSeeMismatch && (data.paymentDifferenceCents ?? 0) !== 0 && (
+            <div className="mb-3">
+              <Badge color="red" size="md">
+                Price mismatch {formatDifferenceCents(data.paymentDifferenceCents ?? 0)}
+              </Badge>
+            </div>
+          )}
           <Receipt data={data} paperWidth={paperWidth} showControls={false} />
           <div className="mt-4 flex flex-col sm:flex-row gap-2">
             <Button onClick={handlePrint} fullWidth>Print</Button>

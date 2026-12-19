@@ -20,6 +20,7 @@ import { useMetaValue } from '@/db/hooks';
 import { supabase } from '@/lib/supabase';
 import { friendlyError, withTimeout } from '@/lib/errors';
 import { formatCentsPlain, formatKES, toCents } from '@/lib/money';
+import { computeMismatchSummary, formatDifferenceCents, type MismatchSummary } from '@/lib/paymentMismatch';
 import { addDaysNairobi, formatDayLabel, formatTimeNairobi, nairobiRange, nowIso, timeAgo, todayNairobi } from '@/lib/time';
 import {
   computeDailySummary,
@@ -52,6 +53,7 @@ interface DashboardPayload {
   shifts: ShiftWithCashier[];
   staff: StaffPerf[];
   voidsByUser: VoidByUser[];
+  mismatch: MismatchSummary;
 }
 
 const PRESETS: Array<[DatePreset, string]> = [
@@ -139,7 +141,7 @@ async function fetchDashboardData({ preset, from, to }: { preset: DatePreset; fr
     withTimeout(
       supabase
         .from('sales')
-        .select('id,total,status,sold_at,cashier_id,voided_by,cashier:cashier_id(full_name),voided:voided_by(full_name)')
+        .select('id,total,payment_difference,status,sold_at,cashier_id,voided_by,cashier:cashier_id(full_name),voided:voided_by(full_name)')
         .gte('sold_at', fromIso)
         .lte('sold_at', toIso)
         .order('sold_at', { ascending: false }),
@@ -176,6 +178,7 @@ async function fetchDashboardData({ preset, from, to }: { preset: DatePreset; fr
     shifts,
     staff: computeStaffPerformance(sales),
     voidsByUser: computeVoidsByUser(sales),
+    mismatch: computeMismatchSummary(sales),
   };
 }
 
@@ -258,6 +261,7 @@ export function DashboardPage(): JSX.Element {
   const split = useMemo(() => computeMethodSplit(payload?.methods ?? []), [payload?.methods]);
   const profitCents = useMemo(() => computeProfitCents(payload?.products ?? []), [payload?.products]);
   const totalMethodCents = split.cash + split.mpesa + split.card + split.tab;
+  const mismatch: MismatchSummary = payload?.mismatch ?? { count: 0, totalDifferenceCents: 0 };
   const shareOf = (cents: number): string => (totalMethodCents > 0 ? `${Math.round((cents / totalMethodCents) * 100)}%` : '0%');
 
   const online = navigator.onLine;
@@ -373,6 +377,7 @@ export function DashboardPage(): JSX.Element {
             <StatCard title="Card" value={formatCentsPlain(split.card)} sub={shareOf(split.card)} />
             <StatCard title="Tab" value={formatCentsPlain(split.tab)} sub={shareOf(split.tab)} />
             <StatCard title="Profit" value={profitCents >= 0 ? `+${formatCentsPlain(profitCents)}` : `-${formatCentsPlain(Math.abs(profitCents))}`} sub="Revenue − cost" />
+            <StatCard title="Sales with mismatch" value={String(mismatch.count)} sub={formatDifferenceCents(mismatch.totalDifferenceCents)} />
           </section>
 
           {/* Charts (lazy) */}

@@ -203,6 +203,8 @@ export interface ReceiptData {
   subtotalCents: number;
   discountCents: number;
   totalCents: number;
+  /** Manager/owner only: payment difference in cents, when known (server sales). */
+  paymentDifferenceCents?: number | null;
   payments: ReceiptPayment[];
   changeCents: number;
   voidReason?: string | null;

@@ -694,7 +694,8 @@ begin
   return jsonb_build_object(
     'id', v_sale.id, 'receipt_no', v_sale.receipt_no, 'status', v_sale.status,
     'sold_at', v_sale.sold_at, 'subtotal', v_sale.subtotal, 'discount', v_sale.discount,
-    'total', v_sale.total, 'cashier_id', v_sale.cashier_id, 'void_reason', v_sale.void_reason,
+    'total', v_sale.total, 'payment_difference', v_sale.payment_difference,
+    'cashier_id', v_sale.cashier_id, 'void_reason', v_sale.void_reason,
     'items', coalesce((select jsonb_agg(jsonb_build_object(
                 'name', product_name, 'quantity', quantity,
                 'unit_price', unit_price, 'line_total', line_total) order by product_name)

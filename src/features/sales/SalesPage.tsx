@@ -15,6 +15,7 @@ import { getMeta, setMeta } from '@/db/meta';
 import { supabase } from '@/lib/supabase';
 import { withTimeout, friendlyError } from '@/lib/errors';
 import { formatKES } from '@/lib/money';
+import { formatDifferenceCents } from '@/lib/paymentMismatch';
 import {
   addDaysNairobi,
   formatDateNairobi,
@@ -89,6 +90,11 @@ function SaleRow({
             <span className="text-xs text-muted">#{item.localRef}</span>
           )}
           {item.status === 'voided' && <Badge color="red">VOID</Badge>}
+          {isManager && item.paymentDifferenceCents !== 0 && (
+            <Badge color="red" size="sm">
+              Price mismatch {formatDifferenceCents(item.paymentDifferenceCents)}
+            </Badge>
+          )}
           <Badge color={syncBadgeColor(item.badge)} size="sm">{item.badge}</Badge>
         </div>
         <div className="text-sm text-fg">{formatTimeNairobi(item.soldAt)}</div>
@@ -302,6 +308,7 @@ export function SalesPage(): JSX.Element {
           ctx={ctx}
           paperWidth={receiptPaperWidth}
           canVoid={false}
+          canSeeMismatch={isManager}
           onVoid={() => {}}
         />
         <VoidConfirm open={openVoid} onClose={() => setOpenVoid(false)} sale={voidTarget} onConfirm={handleVoid} />
@@ -419,6 +426,7 @@ export function SalesPage(): JSX.Element {
         ctx={ctx}
         paperWidth={receiptPaperWidth}
         canVoid={canVoid}
+        canSeeMismatch={isManager}
         onVoid={(sale) => { setVoidTarget(sale); setOpenReceipt(false); setOpenVoid(true); }}
       />
       <VoidConfirm

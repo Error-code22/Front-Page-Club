@@ -4,6 +4,7 @@
  * converted to integer cents with toCents()-safe rounding.
  */
 import { toCents } from '@/lib/money';
+import { paymentDifferenceCents } from '@/lib/paymentMismatch';
 import type { ReceiptData, LocalSale } from '@/types/domain';
 import type { ReceiptResult } from '@/types/db';
 
@@ -32,6 +33,7 @@ export function localSaleToReceipt(sale: LocalSale, ctx: ReceiptMappingContext):
     subtotalCents: sale.localSubtotalCents,
     discountCents: sale.discountCents,
     totalCents: sale.localTotalCents,
+    paymentDifferenceCents: null,
     payments: sale.payments.map((p) => ({
       method: p.method,
       amountCents: p.amountCents,
@@ -64,6 +66,7 @@ export function serverReceiptToReceipt(result: ReceiptResult, ctx: ReceiptMappin
     subtotalCents: toCents(result.subtotal),
     discountCents: toCents(result.discount),
     totalCents: toCents(result.total),
+    paymentDifferenceCents: paymentDifferenceCents(result.payment_difference),
     payments: result.payments.map((p) => ({
       method: p.method,
       amountCents: toCents(p.amount),

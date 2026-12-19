@@ -164,6 +164,8 @@ export interface SaleRow {
   subtotal: number;
   discount: number;
   total: number;
+  /** Money collected minus the server total (non-zero = flagged price mismatch). */
+  payment_difference: number;
   notes: string | null;
   sold_at: string;
   synced_at: string;
@@ -323,6 +325,8 @@ export interface ReceiptResult {
   subtotal: number;
   discount: number;
   total: number;
+  /** Money collected minus the server total (non-zero = flagged price mismatch). */
+  payment_difference: number;
   cashier_id: string;
   void_reason: string | null;
   items: ReceiptResultItem[];

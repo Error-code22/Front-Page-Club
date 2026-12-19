@@ -39,6 +39,7 @@ export interface VoidByUser {
 export interface SaleAggregateRow {
   id: string;
   total: number | string;
+  payment_difference?: number | string | null;
   status: 'completed' | 'voided';
   sold_at: string;
   cashier_id: string;

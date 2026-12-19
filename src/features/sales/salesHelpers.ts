@@ -4,6 +4,7 @@
  * No React, no network — safe to unit test. All money in integer cents.
  */
 import { toCents } from '@/lib/money';
+import { paymentDifferenceCents } from '@/lib/paymentMismatch';
 import { todayNairobi, toNairobiDateString } from '@/lib/time';
 import type { BadgeProps } from '@/components';
 import type { LocalSale } from '@/types/domain';
@@ -20,6 +21,7 @@ export interface ServerSale {
   total: number;
   subtotal: number;
   discount: number;
+  payment_difference?: number | string | null;
   sold_at: string;
   cashier_id: string;
   cashier: { full_name: string } | null;
@@ -37,6 +39,8 @@ export interface SaleListItem {
   soldAt: string;
   totalCents: number;
   discountCents: number;
+  /** Money collected minus server total, in cents (0 = no mismatch). Manager/owner only. */
+  paymentDifferenceCents: number;
   cashierId: string | null;
   cashierName: string | null;
   paymentMethods: PaymentMethod[];
@@ -69,6 +73,7 @@ export function localSaleToListItem(sale: LocalSale): SaleListItem {
     soldAt: sale.soldAt,
     totalCents: sale.serverTotalCents ?? sale.localTotalCents,
     discountCents: sale.discountCents,
+    paymentDifferenceCents: 0,
     cashierId: sale.cashierId,
     cashierName: sale.cashierName,
     paymentMethods: sale.payments.map((p) => p.method),
@@ -89,6 +94,7 @@ export function serverSaleToListItem(sale: ServerSale): SaleListItem {
     soldAt: sale.sold_at,
     totalCents: toCents(sale.total),
     discountCents: toCents(sale.discount),
+    paymentDifferenceCents: paymentDifferenceCents(sale.payment_difference),
     cashierId: sale.cashier_id,
     cashierName: sale.cashier?.full_name ?? null,
     paymentMethods: sale.payments.map((p) => p.method),
