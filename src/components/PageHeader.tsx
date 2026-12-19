@@ -9,12 +9,27 @@ export interface PageHeaderProps {
   className?: string;
 }
 
-export function PageHeader({ title, subtitle, backTo, actions, className }: PageHeaderProps): JSX.Element {
+export function PageHeader({
+  title,
+  subtitle,
+  backTo,
+  actions,
+  className,
+}: PageHeaderProps): JSX.Element {
   return (
-    <header className={cn('flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 pb-4 sm:pb-6', className)}>
+    <header
+      className={cn(
+        'flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 pb-4 sm:pb-6',
+        className,
+      )}
+    >
       <div className="flex items-center gap-3">
         {backTo && (
-          <Link to={backTo} className="min-h-tap flex items-center gap-2 p-1.5 text-muted hover:text-fg focus:outline-none rounded-xl active:bg-surface-2 transition-colors" aria-label="Back">
+          <Link
+            to={backTo}
+            className="min-h-tap flex items-center gap-2 p-1.5 text-muted hover:text-fg focus:outline-none rounded-xl active:bg-surface-2 transition-colors"
+            aria-label="Back"
+          >
             <span className="sr-only">Back</span>
             <span>←</span>
           </Link>

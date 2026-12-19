@@ -121,6 +121,7 @@ Test on a physical phone/tablet and in browser. Use airplane mode to test offlin
 ## 12. Bug Triage
 
 If any check fails:
+
 1. Note the error message and steps to reproduce
 2. Check browser console for errors
 3. Check Supabase dashboard for RLS/API errors

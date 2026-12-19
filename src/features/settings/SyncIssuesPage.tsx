@@ -10,13 +10,15 @@ import { Badge, Button, EmptyState, PageHeader, useToast } from '@/components';
 import { useAuth } from '@/auth';
 import { useOutboxItems } from '@/db/hooks';
 import { useSyncStatus, useClockDriftWarning } from '@/sync';
-import {
-  exportUnsyncedSales,
-  retryOutboxItem,
-  syncNow,
-} from '@/sync';
+import { exportUnsyncedSales, retryOutboxItem, syncNow } from '@/sync';
 import { friendlyError } from '@/lib/errors';
-import { filterOutboxByRole, outboxErrorSummary, outboxStatusColor, outboxStatusLabel, outboxTypeLabel } from './outboxHelpers';
+import {
+  filterOutboxByRole,
+  outboxErrorSummary,
+  outboxStatusColor,
+  outboxStatusLabel,
+  outboxTypeLabel,
+} from './outboxHelpers';
 import type { OutboxItem } from '@/types/domain';
 import type { UserRole } from '@/types/db';
 import { Download } from 'lucide-react';
@@ -67,7 +69,9 @@ export function SyncIssuesPage(): JSX.Element {
     try {
       const count = await exportUnsyncedSales();
       show(
-        count === 0 ? 'Nothing unsynced to export.' : `Exported ${count} unsynced sale${count === 1 ? '' : 's'}.`,
+        count === 0
+          ? 'Nothing unsynced to export.'
+          : `Exported ${count} unsynced sale${count === 1 ? '' : 's'}.`,
         'success',
       );
     } catch (err) {
@@ -104,7 +108,8 @@ export function SyncIssuesPage(): JSX.Element {
 
       <div className="mt-4 flex items-center justify-between">
         <span className="text-sm text-muted">
-          {pendingCount} waiting &bull; {failedCount} failed &bull; {unsyncedSalesCount} sale{unsyncedSalesCount === 1 ? '' : 's'} not yet on the server
+          {pendingCount} waiting &bull; {failedCount} failed &bull; {unsyncedSalesCount} sale
+          {unsyncedSalesCount === 1 ? '' : 's'} not yet on the server
         </span>
         <div className="flex gap-2">
           <Button onClick={handleSyncNow} disabled={syncing} loading={syncing} size="sm">

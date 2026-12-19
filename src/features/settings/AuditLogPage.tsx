@@ -10,7 +10,13 @@ import { useAuth } from '@/auth';
 import { supabase } from '@/lib/supabase';
 import { friendlyError, withTimeout } from '@/lib/errors';
 import { formatDateTimeNairobi } from '@/lib/time';
-import { auditActionLabel, auditDetailsSummary, distinctActions, distinctEntities, filterAuditRows } from './auditHelpers';
+import {
+  auditActionLabel,
+  auditDetailsSummary,
+  distinctActions,
+  distinctEntities,
+  filterAuditRows,
+} from './auditHelpers';
 import type { AuditLogRow } from '@/types/db';
 
 const PAGE_SIZE = 100;
@@ -27,40 +33,43 @@ export function AuditLogPage(): JSX.Element {
   const [fromDate, setFromDate] = useState('');
   const [toDate, setToDate] = useState('');
 
-  const loadPage = useCallback(async (nextOffset: number, append: boolean): Promise<void> => {
-    setLoading(true);
-    setError(null);
-    try {
-      const { data, error: err } = await withTimeout(
-        supabase
-          .from('audit_log')
-          .select('*')
-          .order('created_at', { ascending: false })
-          .range(nextOffset, nextOffset + PAGE_SIZE - 1),
-        15_000,
-      );
-      if (err) throw err;
-      const fetched = (data ?? []) as AuditLogRow[];
-      setRows((prev) => (append ? [...prev, ...fetched] : fetched));
-      setOffset(nextOffset + fetched.length);
+  const loadPage = useCallback(
+    async (nextOffset: number, append: boolean): Promise<void> => {
+      setLoading(true);
+      setError(null);
+      try {
+        const { data, error: err } = await withTimeout(
+          supabase
+            .from('audit_log')
+            .select('*')
+            .order('created_at', { ascending: false })
+            .range(nextOffset, nextOffset + PAGE_SIZE - 1),
+          15_000,
+        );
+        if (err) throw err;
+        const fetched = (data ?? []) as AuditLogRow[];
+        setRows((prev) => (append ? [...prev, ...fetched] : fetched));
+        setOffset(nextOffset + fetched.length);
 
-      // Resolve actor names.
-      const actorIds = [...new Set(fetched.map((r) => r.actor_id).filter(Boolean))];
-      if (actorIds.length > 0) {
-        const { data: profs } = await supabase
-          .from('profiles')
-          .select('id, full_name')
-          .in('id', actorIds);
-        const map = new Map<string, string>();
-        for (const p of profs ?? []) map.set(p.id, p.full_name ?? 'Staff');
-        setActors((prev) => new Map([...prev, ...map]));
+        // Resolve actor names.
+        const actorIds = [...new Set(fetched.map((r) => r.actor_id).filter(Boolean))];
+        if (actorIds.length > 0) {
+          const { data: profs } = await supabase
+            .from('profiles')
+            .select('id, full_name')
+            .in('id', actorIds);
+          const map = new Map<string, string>();
+          for (const p of profs ?? []) map.set(p.id, p.full_name ?? 'Staff');
+          setActors((prev) => new Map([...prev, ...map]));
+        }
+      } catch (err) {
+        setError(friendlyError(err, role));
+      } finally {
+        setLoading(false);
       }
-    } catch (err) {
-      setError(friendlyError(err, role));
-    } finally {
-      setLoading(false);
-    }
-  }, [role]);
+    },
+    [role],
+  );
 
   useEffect(() => {
     setOffset(0);
@@ -75,7 +84,10 @@ export function AuditLogPage(): JSX.Element {
   const allEntities = useMemo(() => distinctEntities(rows), [rows]);
 
   const filtered = useMemo(() => {
-    return filterAuditRows(rows, { action: actionFilter || undefined, entity: entityFilter || undefined });
+    return filterAuditRows(rows, {
+      action: actionFilter || undefined,
+      entity: entityFilter || undefined,
+    });
   }, [rows, actionFilter, entityFilter]);
 
   const dateFiltered = useMemo(() => {
@@ -149,7 +161,9 @@ export function AuditLogPage(): JSX.Element {
           >
             <option value="">All entities</option>
             {allEntities.map((e) => (
-              <option key={e} value={e}>{e}</option>
+              <option key={e} value={e}>
+                {e}
+              </option>
             ))}
           </select>
         </div>
@@ -173,13 +187,25 @@ export function AuditLogPage(): JSX.Element {
         </div>
       </div>
       <div className="mt-2 flex gap-2">
-        <Button variant="secondary" size="sm" onClick={() => { setActionFilter(''); setEntityFilter(''); setFromDate(''); setToDate(''); }}>
+        <Button
+          variant="secondary"
+          size="sm"
+          onClick={() => {
+            setActionFilter('');
+            setEntityFilter('');
+            setFromDate('');
+            setToDate('');
+          }}
+        >
           Clear filters
         </Button>
       </div>
 
       {dateFiltered.length === 0 && (
-        <EmptyState title="No audit entries" description="No audit log entries match the current filters." />
+        <EmptyState
+          title="No audit entries"
+          description="No audit log entries match the current filters."
+        />
       )}
 
       {dateFiltered.length > 0 && (
@@ -201,7 +227,10 @@ export function AuditLogPage(): JSX.Element {
                   <td className="py-3 text-muted">{actorName(r.actor_id)}</td>
                   <td className="py-3 text-sm text-fg">{auditActionLabel(r.action)}</td>
                   <td className="py-3 text-sm text-muted truncate max-w-[140px]">{r.entity}</td>
-                  <td className="py-3 text-muted max-w-[260px] truncate" title={auditDetailsSummary(r.details) || JSON.stringify(r.details)}>
+                  <td
+                    className="py-3 text-muted max-w-[260px] truncate"
+                    title={auditDetailsSummary(r.details) || JSON.stringify(r.details)}
+                  >
                     {auditDetailsSummary(r.details) || JSON.stringify(r.details)}
                   </td>
                 </tr>

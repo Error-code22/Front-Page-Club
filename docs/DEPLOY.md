@@ -11,6 +11,7 @@ npm run build
 ```
 
 This produces `dist/` with the SPA and `dist/sw.js` service worker. The build includes:
+
 - TypeScript typecheck (all 3 tsconfigs)
 - Vite production build with minification
 - PWA service worker generation via `vite-plugin-pwa` (injectManifest)
@@ -58,12 +59,12 @@ Connect your Git repo. Vercel auto-detects Vite. Add a `vercel.json`:
 
 Set these in your hosting provider's environment variables dashboard:
 
-| Variable | Value |
-|----------|-------|
-| `VITE_SUPABASE_URL` | Your Supabase project URL |
-| `VITE_SUPABASE_ANON_KEY` | Your Supabase anon key |
-| `VITE_APP_NAME` | Front Page Club |
-| `VITE_VAPID_PUBLIC_KEY` | (Optional) VAPID public key for push |
+| Variable                 | Value                                |
+| ------------------------ | ------------------------------------ |
+| `VITE_SUPABASE_URL`      | Your Supabase project URL            |
+| `VITE_SUPABASE_ANON_KEY` | Your Supabase anon key               |
+| `VITE_APP_NAME`          | Front Page Club                      |
+| `VITE_VAPID_PUBLIC_KEY`  | (Optional) VAPID public key for push |
 
 > **Never** set `VITE_SUPABASE_ANON_KEY` to the `service_role` key. The client must only use the anon key.
 
@@ -79,17 +80,17 @@ supabase functions deploy notify-owners
 
 Set these secrets in your Supabase project:
 
-| Secret | Description |
-|--------|-------------|
-| `VAPID_PUBLIC_KEY` | From `npx web-push generate-vapid-keys` |
+| Secret              | Description                             |
+| ------------------- | --------------------------------------- |
+| `VAPID_PUBLIC_KEY`  | From `npx web-push generate-vapid-keys` |
 | `VAPID_PRIVATE_KEY` | From `npx web-push generate-vapid-keys` |
-| `VAPID_SUBJECT` | `mailto:your-email@example.com` |
-| `RESEND_API_KEY` | (Optional) Email notifications |
-| `RESEND_FROM_EMAIL` | (Optional) Sender email |
-| `AT_USERNAME` | (Optional) Africa's Talking SMS |
-| `AT_API_KEY` | (Optional) Africa's Talking SMS |
-| `AT_SENDER_ID` | (Optional) SMS sender ID |
-| `WEBHOOK_SECRET` | Secret for webhook mode |
+| `VAPID_SUBJECT`     | `mailto:your-email@example.com`         |
+| `RESEND_API_KEY`    | (Optional) Email notifications          |
+| `RESEND_FROM_EMAIL` | (Optional) Sender email                 |
+| `AT_USERNAME`       | (Optional) Africa's Talking SMS         |
+| `AT_API_KEY`        | (Optional) Africa's Talking SMS         |
+| `AT_SENDER_ID`      | (Optional) SMS sender ID                |
+| `WEBHOOK_SECRET`    | Secret for webhook mode                 |
 
 The `create-staff` edge function is used by the Staff screen:
 
@@ -102,6 +103,7 @@ supabase functions deploy create-staff
 ## 5. PWA / Install
 
 The app is a PWA. On first load, the browser may show an install prompt. Users can also:
+
 - **Android/Chrome:** Menu → "Add to Home Screen"
 - **iOS Safari:** Share → "Add to Home Screen"
 

@@ -4,7 +4,10 @@ import { cn } from './cn';
 export type IconButtonVariant = 'primary' | 'secondary' | 'danger' | 'ghost';
 export type IconButtonSize = 'sm' | 'md' | 'lg';
 
-export interface IconButtonProps extends Omit<React.ButtonHTMLAttributes<HTMLButtonElement>, 'children'> {
+export interface IconButtonProps extends Omit<
+  React.ButtonHTMLAttributes<HTMLButtonElement>,
+  'children'
+> {
   label: string;
   icon: ReactNode;
   variant?: IconButtonVariant;

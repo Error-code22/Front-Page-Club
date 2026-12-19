@@ -43,11 +43,7 @@ export async function fetchProfile(userId: string): Promise<CachedProfile> {
   let result: { data: unknown; error: unknown };
   try {
     result = await withTimeout(
-      supabase
-        .from('profiles')
-        .select(PROFILE_COLUMNS)
-        .eq('id', userId)
-        .single(),
+      supabase.from('profiles').select(PROFILE_COLUMNS).eq('id', userId).single(),
       PROFILE_TIMEOUT_MS,
     );
   } catch (error) {

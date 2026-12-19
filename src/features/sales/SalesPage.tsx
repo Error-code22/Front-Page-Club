@@ -95,15 +95,15 @@ function SaleRow({
               Price mismatch {formatDifferenceCents(item.paymentDifferenceCents)}
             </Badge>
           )}
-          <Badge color={syncBadgeColor(item.badge)} size="sm">{item.badge}</Badge>
+          <Badge color={syncBadgeColor(item.badge)} size="sm">
+            {item.badge}
+          </Badge>
         </div>
         <div className="text-sm text-fg">{formatTimeNairobi(item.soldAt)}</div>
         {isManager && item.cashierName && (
           <div className="text-[12px] text-muted">{item.cashierName}</div>
         )}
-        {item.voidReason && (
-          <div className="text-[12px] text-danger">Void: {item.voidReason}</div>
-        )}
+        {item.voidReason && <div className="text-[12px] text-danger">Void: {item.voidReason}</div>}
       </div>
       <div className="text-right">
         <div className="num font-bold text-lg text-fg">{formatKES(item.totalCents)}</div>
@@ -133,14 +133,15 @@ export function SalesPage(): JSX.Element {
 
   const [openReceipt, setOpenReceipt] = useState(false);
   const [viewing, setViewing] = useState<
-    | { kind: 'local'; sale: LocalSale }
-    | { kind: 'server'; saleId: string }
-    | null
+    { kind: 'local'; sale: LocalSale } | { kind: 'server'; saleId: string } | null
   >(null);
 
   const [openVoid, setOpenVoid] = useState(false);
   const [voidTarget, setVoidTarget] = useState<{
-    id: string; receiptNo: number | null; totalCents: number; cashierName: string | null;
+    id: string;
+    receiptNo: number | null;
+    totalCents: number;
+    cashierName: string | null;
   } | null>(null);
 
   const range = useMemo(() => {
@@ -191,11 +192,21 @@ export function SalesPage(): JSX.Element {
       setLoading(false);
     }
   }, [
-    isManager, range.from, range.to, cashierFilter, methodFilter, statusFilter,
-    fromIso, toIso, role, show,
+    isManager,
+    range.from,
+    range.to,
+    cashierFilter,
+    methodFilter,
+    statusFilter,
+    fromIso,
+    toIso,
+    role,
+    show,
   ]);
 
-  useEffect(() => { void fetchSales(); }, [fetchSales, version]);
+  useEffect(() => {
+    void fetchSales();
+  }, [fetchSales, version]);
 
   // ---- Cashier: fetch own server sales today, excluding ones already local ----
   const [cashierServerSales, setCashierServerSales] = useState<ServerSale[]>([]);
@@ -223,13 +234,15 @@ export function SalesPage(): JSX.Element {
         /* offline / transient errors are non-fatal for the cashier view */
       }
     })();
-    return () => { active = false; };
+    return () => {
+      active = false;
+    };
   }, [isCashier, profile?.userId, fromIso, toIso, localToday]);
 
-  const cashierItems = useMemo(() => mergeCashierSales(localToday, cashierServerSales), [
-    localToday,
-    cashierServerSales,
-  ]);
+  const cashierItems = useMemo(
+    () => mergeCashierSales(localToday, cashierServerSales),
+    [localToday, cashierServerSales],
+  );
 
   const managerItems = useMemo(() => {
     let items = serverSales.map(serverSaleToListItem);
@@ -259,32 +272,42 @@ export function SalesPage(): JSX.Element {
     cashierName: profile?.fullName ?? null,
   };
 
-  const openReceiptFor = useCallback((item: SaleListItem) => {
-    if (item.source === 'local') {
-      const sale = localToday.find((s) => s.id === item.id);
-      if (sale) { setViewing({ kind: 'local', sale }); setOpenReceipt(true); return; }
-    }
-    setViewing({ kind: 'server', saleId: item.id });
-    setOpenReceipt(true);
-  }, [localToday]);
+  const openReceiptFor = useCallback(
+    (item: SaleListItem) => {
+      if (item.source === 'local') {
+        const sale = localToday.find((s) => s.id === item.id);
+        if (sale) {
+          setViewing({ kind: 'local', sale });
+          setOpenReceipt(true);
+          return;
+        }
+      }
+      setViewing({ kind: 'server', saleId: item.id });
+      setOpenReceipt(true);
+    },
+    [localToday],
+  );
 
-  const handleVoid = useCallback(async (reason: string) => {
-    if (!voidTarget) return;
-    try {
-      const { error } = await withTimeout(
-        supabase.rpc('void_sale', { p_sale_id: voidTarget.id, p_reason: reason }),
-        15_000,
-      );
-      if (error) throw error;
-      show('Sale voided', 'success');
-      setOpenVoid(false);
-      setVoidTarget(null);
-      setVersion((v) => v + 1);
-      void pullAll();
-    } catch (err) {
-      show(friendlyError(err, role), 'error');
-    }
-  }, [voidTarget, role, show]);
+  const handleVoid = useCallback(
+    async (reason: string) => {
+      if (!voidTarget) return;
+      try {
+        const { error } = await withTimeout(
+          supabase.rpc('void_sale', { p_sale_id: voidTarget.id, p_reason: reason }),
+          15_000,
+        );
+        if (error) throw error;
+        show('Sale voided', 'success');
+        setOpenVoid(false);
+        setVoidTarget(null);
+        setVersion((v) => v + 1);
+        void pullAll();
+      } catch (err) {
+        show(friendlyError(err, role), 'error');
+      }
+    },
+    [voidTarget, role, show],
+  );
 
   // ---------- cashier view ----------
   if (isCashier) {
@@ -311,14 +334,21 @@ export function SalesPage(): JSX.Element {
           canSeeMismatch={isManager}
           onVoid={() => {}}
         />
-        <VoidConfirm open={openVoid} onClose={() => setOpenVoid(false)} sale={voidTarget} onConfirm={handleVoid} />
+        <VoidConfirm
+          open={openVoid}
+          onClose={() => setOpenVoid(false)}
+          sale={voidTarget}
+          onConfirm={handleVoid}
+        />
       </div>
     );
   }
 
   // ---------- manager/owner view ----------
   const subtitle =
-    range.from === range.to ? formatDateNairobi(range.from) : `${formatDateNairobi(range.from)} – ${formatDateNairobi(range.to)}`;
+    range.from === range.to
+      ? formatDateNairobi(range.from)
+      : `${formatDateNairobi(range.from)} – ${formatDateNairobi(range.to)}`;
 
   return (
     <div className="p-4 sm:p-6">
@@ -365,7 +395,9 @@ export function SalesPage(): JSX.Element {
           >
             <option value="">All cashiers</option>
             {cashierOptions.map((c) => (
-              <option key={c.id} value={c.id}>{c.name}</option>
+              <option key={c.id} value={c.id}>
+                {c.name}
+              </option>
             ))}
           </select>
         </div>
@@ -378,7 +410,9 @@ export function SalesPage(): JSX.Element {
           >
             <option value="">All methods</option>
             {PAYMENT_METHODS.map((m) => (
-              <option key={m} value={m}>{METHOD_LABELS[m]}</option>
+              <option key={m} value={m}>
+                {METHOD_LABELS[m]}
+              </option>
             ))}
           </select>
         </div>
@@ -403,7 +437,10 @@ export function SalesPage(): JSX.Element {
       {loading ? (
         <SkeletonRows count={4} />
       ) : managerItems.length === 0 && !navigator.onLine && !lastFetched ? (
-        <EmptyState title="You're offline" description="Connect to the internet to load sales history." />
+        <EmptyState
+          title="You're offline"
+          description="Connect to the internet to load sales history."
+        />
       ) : managerItems.length === 0 ? (
         <EmptyState title="No sales" description="No sales in the selected range." />
       ) : (
@@ -427,11 +464,18 @@ export function SalesPage(): JSX.Element {
         paperWidth={receiptPaperWidth}
         canVoid={canVoid}
         canSeeMismatch={isManager}
-        onVoid={(sale) => { setVoidTarget(sale); setOpenReceipt(false); setOpenVoid(true); }}
+        onVoid={(sale) => {
+          setVoidTarget(sale);
+          setOpenReceipt(false);
+          setOpenVoid(true);
+        }}
       />
       <VoidConfirm
         open={openVoid}
-        onClose={() => { setOpenVoid(false); setVoidTarget(null); }}
+        onClose={() => {
+          setOpenVoid(false);
+          setVoidTarget(null);
+        }}
         sale={voidTarget}
         onConfirm={handleVoid}
       />

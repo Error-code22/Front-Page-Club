@@ -6,13 +6,7 @@ import { META, getDeviceId } from './meta';
 import { settingsRowsToAppSettings } from './settings';
 import { computeAvailableStock } from './stock';
 import { PREF_KEYS, parseDevicePreferences } from '@/lib/preferences';
-import type {
-  CategoryRow,
-  CustomerRow,
-  ProductRow,
-  SettingRow,
-  StockLevelRow,
-} from '@/types/db';
+import type { CategoryRow, CustomerRow, ProductRow, SettingRow, StockLevelRow } from '@/types/db';
 import type {
   AppSettings,
   DevicePreferences,

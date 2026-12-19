@@ -78,11 +78,7 @@ export interface CreateSaleInput {
 
 // ---------- OUTBOX ----------------------------------------------------
 export type OutboxType =
-  | 'create_sale'
-  | 'open_shift'
-  | 'close_shift'
-  | 'add_customer'
-  | 'record_tab_payment';
+  'create_sale' | 'open_shift' | 'close_shift' | 'add_customer' | 'record_tab_payment';
 
 export type OutboxStatus = 'pending' | 'sending' | 'failed';
 

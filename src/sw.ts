@@ -61,9 +61,11 @@ self.addEventListener('push', (event: PushEvent): void => {
 
 self.addEventListener('notificationclick', (event: NotificationEvent): void => {
   event.notification.close();
-  const notificationData = event.notification.data as {
-    url?: string;
-  } | undefined;
+  const notificationData = event.notification.data as
+    | {
+        url?: string;
+      }
+    | undefined;
   const url = notificationData?.url ?? '/';
 
   event.waitUntil(
@@ -84,11 +86,8 @@ self.addEventListener('notificationclick', (event: NotificationEvent): void => {
   );
 });
 
-self.addEventListener(
-  'message',
-  (event: ExtendableMessageEvent): void => {
-    if (event.data && event.data.type === 'SKIP_WAITING') {
-      void self.skipWaiting();
-    }
-  },
-);
+self.addEventListener('message', (event: ExtendableMessageEvent): void => {
+  if (event.data && event.data.type === 'SKIP_WAITING') {
+    void self.skipWaiting();
+  }
+});

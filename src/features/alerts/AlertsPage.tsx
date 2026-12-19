@@ -115,9 +115,7 @@ export function AlertsPage(): JSX.Element {
   );
 
   const displayAlerts = navigator.onLine ? alerts : (cachedAlerts ?? []);
-  const filtered = displayAlerts.filter(
-    (a) => filter === 'all' || isUnacknowledged(a),
-  );
+  const filtered = displayAlerts.filter((a) => filter === 'all' || isUnacknowledged(a));
   const unacknowledgedTotal = displayAlerts.filter(isUnacknowledged).length;
   const offline = !navigator.onLine;
 
@@ -130,8 +128,7 @@ export function AlertsPage(): JSX.Element {
         />
         <div className="mt-4 flex gap-1 overflow-x-auto no-scrollbar pb-1">
           {FILTER_CHIPS.map(([value, label]) => {
-            const showBadge =
-              value === 'unacknowledged' && unacknowledgedTotal > 0;
+            const showBadge = value === 'unacknowledged' && unacknowledgedTotal > 0;
             return (
               <Button
                 key={value}
@@ -140,7 +137,11 @@ export function AlertsPage(): JSX.Element {
                 onClick={() => setFilter(value)}
               >
                 {label}
-                {showBadge && <Badge color="red" size="sm">{unacknowledgedTotal}</Badge>}
+                {showBadge && (
+                  <Badge color="red" size="sm">
+                    {unacknowledgedTotal}
+                  </Badge>
+                )}
               </Button>
             );
           })}
@@ -186,8 +187,7 @@ export function AlertsPage(): JSX.Element {
               </thead>
               <tbody>
                 {filtered.map((alert) => {
-                  const productName =
-                    productMap.get(alert.product_id) ?? 'Unknown product';
+                  const productName = productMap.get(alert.product_id) ?? 'Unknown product';
                   const acknowledged = alert.acknowledged_at !== null;
                   return (
                     <tr key={alert.id} className="border-b border-white/10">
@@ -195,15 +195,10 @@ export function AlertsPage(): JSX.Element {
                         <div className="font-semibold text-fg">{productName}</div>
                       </td>
                       <td className="py-3">
-                        <Badge
-                          color={alertBadgeColor(alert.alert_type)}
-                          size="sm"
-                        >
+                        <Badge color={alertBadgeColor(alert.alert_type)} size="sm">
                           {alertTypeLabel(alert.alert_type)}
                         </Badge>
-                        <div className="mt-1 text-sm text-fg">
-                          {formatAlertMessage(alert)}
-                        </div>
+                        <div className="mt-1 text-sm text-fg">{formatAlertMessage(alert)}</div>
                       </td>
                       <td className="py-3 text-muted text-sm">
                         {formatDateTimeNairobi(alert.created_at)}
@@ -216,9 +211,7 @@ export function AlertsPage(): JSX.Element {
                             disabled={offline || acknowledged}
                             onClick={() => void acknowledgeAlert(alert)}
                             title={
-                              offline
-                                ? "You're offline — acknowledge when back online."
-                                : undefined
+                              offline ? "You're offline — acknowledge when back online." : undefined
                             }
                           >
                             {acknowledged ? 'Acknowledged' : 'Acknowledge'}

@@ -48,9 +48,7 @@ const DashboardPage = lazy(() =>
 );
 
 // Wave 3 (T10) — alerts.
-const AlertsPage = lazy(() =>
-  import('@/features/alerts').then((m) => ({ default: m.AlertsPage })),
-);
+const AlertsPage = lazy(() => import('@/features/alerts').then((m) => ({ default: m.AlertsPage })));
 
 // Wave 2/3 (T11) — staff & settings.
 const StaffPage = lazy(() => import('@/features/staff').then((m) => ({ default: m.StaffPage })));

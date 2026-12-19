@@ -4,8 +4,12 @@
     border: 1px solid rgb(var(--c-border));
     background: rgb(var(--c-surface));
   }
-  .receipt-58 { max-width: 58mm; }
-  .receipt-80 { max-width: 80mm; }
+  .receipt-58 {
+    max-width: 58mm;
+  }
+  .receipt-80 {
+    max-width: 80mm;
+  }
 }
 
 @media print {
@@ -35,6 +39,10 @@
   .no-print * {
     display: none !important;
   }
-  .receipt-58 { width: 58mm !important; }
-  .receipt-80 { width: 80mm !important; }
+  .receipt-58 {
+    width: 58mm !important;
+  }
+  .receipt-80 {
+    width: 80mm !important;
+  }
 }

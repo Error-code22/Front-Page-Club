@@ -15,11 +15,15 @@ export const OUTBOX_TYPE_LABELS: Record<string, string> = {
 
 /** Friendly label for an outbox item type. Unknown types pass through capitalized. */
 export function outboxTypeLabel(type: string): string {
-  return OUTBOX_TYPE_LABELS[type] ?? type.replace(/_/g, ' ').replace(/\b\w/g, (c) => c.toUpperCase());
+  return (
+    OUTBOX_TYPE_LABELS[type] ?? type.replace(/_/g, ' ').replace(/\b\w/g, (c) => c.toUpperCase())
+  );
 }
 
 /** Status badge color for an outbox item. */
-export function outboxStatusColor(status: 'pending' | 'sending' | 'failed'): 'blue' | 'amber' | 'red' {
+export function outboxStatusColor(
+  status: 'pending' | 'sending' | 'failed',
+): 'blue' | 'amber' | 'red' {
   if (status === 'failed') return 'red';
   if (status === 'sending') return 'amber';
   return 'blue';

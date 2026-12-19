@@ -14,7 +14,16 @@ export interface SearchBoxProps {
 
 export const SearchBox = forwardRef<HTMLInputElement, SearchBoxProps>(
   (
-    { value, onChange, placeholder, autoFocus, className, inputRef, onKeyDown, 'aria-label': ariaLabel },
+    {
+      value,
+      onChange,
+      placeholder,
+      autoFocus,
+      className,
+      inputRef,
+      onKeyDown,
+      'aria-label': ariaLabel,
+    },
     ref,
   ) => {
     const setRef = useCallback(
@@ -22,7 +31,8 @@ export const SearchBox = forwardRef<HTMLInputElement, SearchBoxProps>(
         if (typeof ref === 'function') ref(node);
         else if (ref) (ref as React.MutableRefObject<HTMLInputElement | null>).current = node;
         if (typeof inputRef === 'function') inputRef(node);
-        else if (inputRef) (inputRef as React.MutableRefObject<HTMLInputElement | null>).current = node;
+        else if (inputRef)
+          (inputRef as React.MutableRefObject<HTMLInputElement | null>).current = node;
       },
       [ref, inputRef],
     );
@@ -35,7 +45,9 @@ export const SearchBox = forwardRef<HTMLInputElement, SearchBoxProps>(
 
     return (
       <div className={cn('relative', className)}>
-        <span className="absolute left-3 top-1/2 -translate-y-1/2 text-muted pointer-events-none">🔍</span>
+        <span className="absolute left-3 top-1/2 -translate-y-1/2 text-muted pointer-events-none">
+          🔍
+        </span>
         <input
           ref={setRef}
           type="search"

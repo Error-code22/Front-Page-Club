@@ -137,10 +137,11 @@ export function PwaPrompts(): JSX.Element {
               role="status"
               className="pointer-events-auto flex w-full max-w-md flex-col gap-2 rounded-2xl border border-brand/50 bg-surface p-3 shadow-2xl sm:flex-row sm:items-center"
             >
-              <RefreshCw className="hidden h-5 w-5 shrink-0 text-brand sm:block" aria-hidden="true" />
-              <p className="flex-1 text-sm font-semibold text-fg">
-                New version available — Reload
-              </p>
+              <RefreshCw
+                className="hidden h-5 w-5 shrink-0 text-brand sm:block"
+                aria-hidden="true"
+              />
+              <p className="flex-1 text-sm font-semibold text-fg">New version available — Reload</p>
               <div className="flex gap-2">
                 <Button size="sm" variant="ghost" onClick={() => setNeedRefresh(false)}>
                   Later
@@ -181,7 +182,8 @@ export function PwaPrompts(): JSX.Element {
                     <p className="text-sm font-semibold text-fg">Install on iPhone / iPad</p>
                     <p className="text-xs text-muted">
                       Tap the Share button, then choose{' '}
-                      <span className="font-semibold">Add to Home Screen</span> to install {APP_NAME}.
+                      <span className="font-semibold">Add to Home Screen</span> to install{' '}
+                      {APP_NAME}.
                     </p>
                     <div className="mt-2">
                       <Button size="sm" variant="ghost" onClick={dismissInstall}>

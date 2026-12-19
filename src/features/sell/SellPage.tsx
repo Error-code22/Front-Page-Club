@@ -52,7 +52,11 @@ export function SellPage(): JSX.Element {
 
   const handleShare = useCallback(async () => {
     if (!sale) return;
-    const ctx = { clubName: settings.clubName, footer: settings.receiptFooter, cashierName: profile?.fullName ?? null };
+    const ctx = {
+      clubName: settings.clubName,
+      footer: settings.receiptFooter,
+      cashierName: profile?.fullName ?? null,
+    };
     const text = receiptToText(localSaleToReceipt(sale, ctx), receiptPaperWidth);
     try {
       if (typeof navigator.share === 'function') {
@@ -108,21 +112,24 @@ export function SellPage(): JSX.Element {
   return (
     <div className="flex flex-col h-full">
       <div className="flex-1 overflow-y-auto p-3 sm:p-4">
-        <PageHeader title="Sell" subtitle={cart.lines.length > 0 ? formatKES(totals.totalCents) + ' total in cart' : undefined} />
+        <PageHeader
+          title="Sell"
+          subtitle={
+            cart.lines.length > 0 ? formatKES(totals.totalCents) + ' total in cart' : undefined
+          }
+        />
         <div className="min-w-0">
-          <ProductGrid
-            onAdd={handleAdd}
-            onToggleFavourite={toggleFavourite}
-          />
+          <ProductGrid onAdd={handleAdd} onToggleFavourite={toggleFavourite} />
         </div>
       </div>
-      <CartSheet
-        open={cart.lines.length > 0}
-        onClose={() => clearCart()}
-        onCharge={handleCharge}
-      />
+      <CartSheet open={cart.lines.length > 0} onClose={() => clearCart()} onCharge={handleCharge} />
       {phase === 'success' && sale && (
-        <SaleSuccess sale={sale} onPrint={() => window.print()} onShare={handleShare} onNewSale={handleNewSale} />
+        <SaleSuccess
+          sale={sale}
+          onPrint={() => window.print()}
+          onShare={handleShare}
+          onNewSale={handleNewSale}
+        />
       )}
     </div>
   );

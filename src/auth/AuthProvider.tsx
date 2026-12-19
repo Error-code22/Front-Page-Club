@@ -209,9 +209,7 @@ export function AuthProvider({ children }: { children: ReactNode }): ReactElemen
       }, autoLockMinutes * 60_000);
     };
     const activityEvents = ['pointerdown', 'keydown', 'touchstart'] as const;
-    activityEvents.forEach((name) =>
-      window.addEventListener(name, resetTimer, { passive: true }),
-    );
+    activityEvents.forEach((name) => window.addEventListener(name, resetTimer, { passive: true }));
     resetTimer();
 
     return () => {

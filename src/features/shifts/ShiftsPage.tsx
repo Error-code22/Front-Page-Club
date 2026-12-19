@@ -143,9 +143,7 @@ export function ShiftsPage(): JSX.Element {
 
   const openedByName = (s: ShiftRow): string => {
     const ob = (s as unknown as { opened_by?: { full_name?: string | null } }).opened_by;
-    return ob && typeof ob === 'object' && 'full_name' in ob
-      ? (ob.full_name ?? 'Staff')
-      : 'Staff';
+    return ob && typeof ob === 'object' && 'full_name' in ob ? (ob.full_name ?? 'Staff') : 'Staff';
   };
 
   return (
@@ -157,12 +155,7 @@ export function ShiftsPage(): JSX.Element {
         <div className="flex items-center justify-between mb-4">
           <h3 className="text-sm font-semibold text-fg">Your shift</h3>
           {!openShift && (
-            <Button
-              onClick={handleToggleOpen}
-              disabled={submitting}
-              loading={submitting}
-              size="sm"
-            >
+            <Button onClick={handleToggleOpen} disabled={submitting} loading={submitting} size="sm">
               Open shift
             </Button>
           )}
@@ -175,7 +168,11 @@ export function ShiftsPage(): JSX.Element {
               <span className="font-semibold text-fg">
                 {formatDateTimeNairobi(openShift.openedAt)}
               </span>{' '}
-              with opening float <span className="num font-semibold text-fg">{formatKES(openShift.openingFloatCents)}</span>.
+              with opening float{' '}
+              <span className="num font-semibold text-fg">
+                {formatKES(openShift.openingFloatCents)}
+              </span>
+              .
             </p>
 
             <form
@@ -186,9 +183,12 @@ export function ShiftsPage(): JSX.Element {
               className="space-y-3"
             >
               <div className="space-y-1">
-                <label className="block text-xs text-muted">Counted cash <span className="text-danger">*</span></label>
+                <label className="block text-xs text-muted">
+                  Counted cash <span className="text-danger">*</span>
+                </label>
                 <span className="text-xs text-muted">
-                  Enter the cash you counted. The expected amount and variance are shown only after you submit.
+                  Enter the cash you counted. The expected amount and variance are shown only after
+                  you submit.
                 </span>
                 <input
                   type="text"
@@ -228,16 +228,23 @@ export function ShiftsPage(): JSX.Element {
                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 text-sm">
                   <div>
                     <span className="block text-xs text-muted">Expected cash</span>
-                    <span className="num font-semibold text-fg">{formatMoney(result.expectedCents)}</span>
+                    <span className="num font-semibold text-fg">
+                      {formatMoney(result.expectedCents)}
+                    </span>
                   </div>
                   <div>
                     <span className="block text-xs text-muted">Counted cash</span>
-                    <span className="num font-semibold text-fg">{formatMoney(result.countedCents)}</span>
+                    <span className="num font-semibold text-fg">
+                      {formatMoney(result.countedCents)}
+                    </span>
                   </div>
                   <div>
                     <span className="block text-xs text-muted">Variance</span>
-                    <span className={`num font-semibold text-${varianceView(result.varianceCents).color}-600 dark:text-${varianceView(result.varianceCents).color}-400`}>
-                      {result.varianceCents >= 0 ? '+' : ''}{formatKES(result.varianceCents)}
+                    <span
+                      className={`num font-semibold text-${varianceView(result.varianceCents).color}-600 dark:text-${varianceView(result.varianceCents).color}-400`}
+                    >
+                      {result.varianceCents >= 0 ? '+' : ''}
+                      {formatKES(result.varianceCents)}
                     </span>
                   </div>
                 </div>
@@ -252,7 +259,8 @@ export function ShiftsPage(): JSX.Element {
         ) : (
           <>
             <p className="text-sm text-muted mb-3">
-              No open shift. Open one before taking the first sale (unless require-open-shift is off).
+              No open shift. Open one before taking the first sale (unless require-open-shift is
+              off).
             </p>
             {openForm && (
               <form
@@ -263,7 +271,9 @@ export function ShiftsPage(): JSX.Element {
                 className="space-y-3"
               >
                 <div className="space-y-1">
-                  <label className="block text-xs text-muted">Opening float <span className="text-danger">*</span></label>
+                  <label className="block text-xs text-muted">
+                    Opening float <span className="text-danger">*</span>
+                  </label>
                   <input
                     type="text"
                     inputMode="decimal"
@@ -322,15 +332,23 @@ export function ShiftsPage(): JSX.Element {
                   <tbody>
                     {allShifts.map((s) => {
                       const status = shiftStatus(s);
-                      const v = varianceView((s.variance ?? 0));
+                      const v = varianceView(s.variance ?? 0);
                       return (
                         <tr key={s.id} className="border-b border-white/10">
                           <td className="py-3 text-muted">{formatDateTimeNairobi(s.opened_at)}</td>
                           <td className="py-3 text-muted">{openedByName(s)}</td>
-                          <td className="py-3 text-right num text-muted">{formatMoney(s.opening_float)}</td>
-                          <td className="py-3 text-right num text-muted">{formatMoney(s.expected_cash)}</td>
-                          <td className="py-3 text-right num text-muted">{formatMoney(s.counted_cash)}</td>
-                          <td className={`py-3 text-right num font-semibold text-${v.color}-600 dark:text-${v.color}-400`}>
+                          <td className="py-3 text-right num text-muted">
+                            {formatMoney(s.opening_float)}
+                          </td>
+                          <td className="py-3 text-right num text-muted">
+                            {formatMoney(s.expected_cash)}
+                          </td>
+                          <td className="py-3 text-right num text-muted">
+                            {formatMoney(s.counted_cash)}
+                          </td>
+                          <td
+                            className={`py-3 text-right num font-semibold text-${v.color}-600 dark:text-${v.color}-400`}
+                          >
                             {s.variance != null && s.variance >= 0 ? '+' : ''}
                             {formatKES(s.variance ?? 0)}
                           </td>

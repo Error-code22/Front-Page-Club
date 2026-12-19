@@ -32,7 +32,12 @@ export function useScanner(onBarcode: (barcode: string) => void): void {
         }
         if (!barcode) return;
         const now = Date.now();
-        if (lastRef.current !== null && lastRef.current.barcode === barcode && now - lastRef.current.time < 150) return;
+        if (
+          lastRef.current !== null &&
+          lastRef.current.barcode === barcode &&
+          now - lastRef.current.time < 150
+        )
+          return;
         lastRef.current = { barcode, time: now };
         onBarcode(barcode);
       }

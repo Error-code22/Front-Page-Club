@@ -14,10 +14,7 @@ export interface UploadResult {
 }
 
 /** Upload a product image. Returns the storage path and public URL. */
-export async function uploadProductImage(
-  productId: string,
-  file: File,
-): Promise<UploadResult> {
+export async function uploadProductImage(productId: string, file: File): Promise<UploadResult> {
   const safeName = file.name.replace(/[^a-zA-Z0-9._-]/g, '_');
   const path = `${productId}/${Date.now()}-${safeName}`;
 

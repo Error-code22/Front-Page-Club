@@ -114,9 +114,7 @@ export async function enqueueCreateSale(input: CreateSaleInput): Promise<CreateS
 
   const subtotalCents = computeSubtotalCents(input.lines);
   const mayDiscount = input.cashierRole === 'owner' || input.cashierRole === 'manager';
-  const discountCents = mayDiscount
-    ? computeDiscountCents(subtotalCents, input.discountCents)
-    : 0;
+  const discountCents = mayDiscount ? computeDiscountCents(subtotalCents, input.discountCents) : 0;
   const totalCents = computeTotalCents(subtotalCents, discountCents);
   const notes = input.notes?.trim() || null;
 
@@ -130,7 +128,10 @@ export async function enqueueCreateSale(input: CreateSaleInput): Promise<CreateS
   // Aggregate quantities by product_id, keeping first-appearance (cart) order.
   const quantityByProduct = new Map<string, number>();
   for (const line of input.lines) {
-    quantityByProduct.set(line.productId, (quantityByProduct.get(line.productId) ?? 0) + line.quantity);
+    quantityByProduct.set(
+      line.productId,
+      (quantityByProduct.get(line.productId) ?? 0) + line.quantity,
+    );
   }
   const items: CreateSalePayload['items'] = Array.from(
     quantityByProduct,

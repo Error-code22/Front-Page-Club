@@ -6,7 +6,10 @@ const DEVICE_CHARS = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
 export const DEVICE_ID_PATTERN = /^[A-Z0-9]{2,10}(-[A-Z0-9]{1,8})?$/;
 
 export function uuid(): string {
-  if (typeof globalThis.crypto !== 'undefined' && typeof globalThis.crypto.randomUUID === 'function') {
+  if (
+    typeof globalThis.crypto !== 'undefined' &&
+    typeof globalThis.crypto.randomUUID === 'function'
+  ) {
     return globalThis.crypto.randomUUID();
   }
   // Fallback for older browsers: RFC4122 v4 from getRandomValues.

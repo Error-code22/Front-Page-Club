@@ -1,12 +1,19 @@
 import { describe, expect, it } from 'vitest';
 import type { AlertType } from '@/types/db';
-import { alertBadgeColor, alertTypeLabel, formatAlertMessage, isUnacknowledged } from './alertHelpers';
+import {
+  alertBadgeColor,
+  alertTypeLabel,
+  formatAlertMessage,
+  isUnacknowledged,
+} from './alertHelpers';
 
-const alert = (overrides: Partial<{
-  alert_type: AlertType;
-  quantity_at_time: number;
-  threshold_at_time: number;
-}> = {}) => ({
+const alert = (
+  overrides: Partial<{
+    alert_type: AlertType;
+    quantity_at_time: number;
+    threshold_at_time: number;
+  }> = {},
+) => ({
   alert_type: 'low_stock' as AlertType,
   quantity_at_time: 4,
   threshold_at_time: 12,
@@ -22,7 +29,9 @@ describe('formatAlertMessage', () => {
 
   it('formats an out-of-stock alert', () => {
     expect(
-      formatAlertMessage(alert({ alert_type: 'out_of_stock', quantity_at_time: 0, threshold_at_time: 5 })),
+      formatAlertMessage(
+        alert({ alert_type: 'out_of_stock', quantity_at_time: 0, threshold_at_time: 5 }),
+      ),
     ).toBe('Out of stock');
   });
 });

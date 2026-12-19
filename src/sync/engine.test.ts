@@ -105,7 +105,10 @@ describe('classifyError', () => {
   });
 
   it('treats business and validation errors as permanent', () => {
-    expect(classifyError({ code: 'P0001', message: 'payments (100) must equal the sale total (200)' }).kind).toBe('permanent');
+    expect(
+      classifyError({ code: 'P0001', message: 'payments (100) must equal the sale total (200)' })
+        .kind,
+    ).toBe('permanent');
     expect(classifyError({ status: 400, message: 'unknown product xyz' }).kind).toBe('permanent');
     expect(classifyError({ status: 403, message: 'not authorised' }).kind).toBe('permanent');
     expect(classifyError({ code: '23505', message: 'duplicate key' }).kind).toBe('permanent');
@@ -139,7 +142,18 @@ async function insertItem(overrides: {
   await db.outbox.put({
     id,
     type: 'create_sale',
-    payload: overrides.payload ?? { id: 'sale-x', device_id: 'TAB-TEST', local_ref: 'TAB-TEST-000001', sold_at: pastIso(5), customer_id: null, shift_id: null, notes: null, discount: 0, items: [{ product_id: 'p1', quantity: 1 }], payments: [{ method: 'cash', amount: 650 }] },
+    payload: overrides.payload ?? {
+      id: 'sale-x',
+      device_id: 'TAB-TEST',
+      local_ref: 'TAB-TEST-000001',
+      sold_at: pastIso(5),
+      customer_id: null,
+      shift_id: null,
+      notes: null,
+      discount: 0,
+      items: [{ product_id: 'p1', quantity: 1 }],
+      payments: [{ method: 'cash', amount: 650 }],
+    },
     status: 'pending',
     attempts: overrides.attempts ?? 0,
     lastError: null,
@@ -156,8 +170,36 @@ describe('processOutboxOnce', () => {
 
     await seedLocalSale('sale-a');
     await seedLocalSale('sale-b');
-    await insertItem({ payload: { id: 'sale-a', device_id: 'D', local_ref: 'D-1', sold_at: pastIso(10), customer_id: null, shift_id: null, notes: null, discount: 0, items: [{ product_id: 'p1', quantity: 1 }], payments: [{ method: 'cash', amount: 650 }] }, createdAt: pastIso(30) });
-    await insertItem({ payload: { id: 'sale-b', device_id: 'D', local_ref: 'D-2', sold_at: pastIso(10), customer_id: null, shift_id: null, notes: null, discount: 0, items: [{ product_id: 'p1', quantity: 1 }], payments: [{ method: 'cash', amount: 650 }] }, createdAt: pastIso(20) });
+    await insertItem({
+      payload: {
+        id: 'sale-a',
+        device_id: 'D',
+        local_ref: 'D-1',
+        sold_at: pastIso(10),
+        customer_id: null,
+        shift_id: null,
+        notes: null,
+        discount: 0,
+        items: [{ product_id: 'p1', quantity: 1 }],
+        payments: [{ method: 'cash', amount: 650 }],
+      },
+      createdAt: pastIso(30),
+    });
+    await insertItem({
+      payload: {
+        id: 'sale-b',
+        device_id: 'D',
+        local_ref: 'D-2',
+        sold_at: pastIso(10),
+        customer_id: null,
+        shift_id: null,
+        notes: null,
+        discount: 0,
+        items: [{ product_id: 'p1', quantity: 1 }],
+        payments: [{ method: 'cash', amount: 650 }],
+      },
+      createdAt: pastIso(20),
+    });
 
     const result = await processOutboxOnce();
 
@@ -216,23 +258,49 @@ describe('processOutboxOnce', () => {
   it('a permanent error marks the item failed and continues', async () => {
     await seedLocalSale('sale-a');
     await seedLocalSale('sale-b');
-    const firstId = await insertItem({ payload: { id: 'sale-a', device_id: 'D', local_ref: 'D-1', sold_at: pastIso(10), customer_id: null, shift_id: null, notes: null, discount: 0, items: [{ product_id: 'p1', quantity: 1 }], payments: [{ method: 'cash', amount: 650 }] }, createdAt: pastIso(30) });
-    await insertItem({ payload: { id: 'sale-b', device_id: 'D', local_ref: 'D-2', sold_at: pastIso(10), customer_id: null, shift_id: null, notes: null, discount: 0, items: [{ product_id: 'p1', quantity: 1 }], payments: [{ method: 'cash', amount: 650 }] }, createdAt: pastIso(20) });
+    const firstId = await insertItem({
+      payload: {
+        id: 'sale-a',
+        device_id: 'D',
+        local_ref: 'D-1',
+        sold_at: pastIso(10),
+        customer_id: null,
+        shift_id: null,
+        notes: null,
+        discount: 0,
+        items: [{ product_id: 'p1', quantity: 1 }],
+        payments: [{ method: 'cash', amount: 650 }],
+      },
+      createdAt: pastIso(30),
+    });
+    await insertItem({
+      payload: {
+        id: 'sale-b',
+        device_id: 'D',
+        local_ref: 'D-2',
+        sold_at: pastIso(10),
+        customer_id: null,
+        shift_id: null,
+        notes: null,
+        discount: 0,
+        items: [{ product_id: 'p1', quantity: 1 }],
+        payments: [{ method: 'cash', amount: 650 }],
+      },
+      createdAt: pastIso(20),
+    });
 
     rpcMock
-      .mockResolvedValueOnce(
-        {
-          data: null,
-          error: {
-            code: 'P0001',
-            message: 'unknown product xyz',
-            details: '',
-            hint: '',
-            toJSON: () => ({}),
-            name: 'PostgrestError',
-          },
-        } as unknown as Parameters<typeof rpcMock.mockResolvedValueOnce>[0],
-      )
+      .mockResolvedValueOnce({
+        data: null,
+        error: {
+          code: 'P0001',
+          message: 'unknown product xyz',
+          details: '',
+          hint: '',
+          toJSON: () => ({}),
+          name: 'PostgrestError',
+        },
+      } as unknown as Parameters<typeof rpcMock.mockResolvedValueOnce>[0])
       .mockResolvedValue(validSaleResult);
 
     const result = await processOutboxOnce();
@@ -280,9 +348,15 @@ describe('processOutboxOnce', () => {
 
   it('a corrupt payload is marked failed without crashing the engine', async () => {
     await db.outbox.put({
-      id: 'corrupt-1', type: 'create_sale', payload: { junk: true },
-      status: 'pending', attempts: 0, lastError: null,
-      createdAt: pastIso(10), nextAttemptAt: pastIso(10), actorId: null,
+      id: 'corrupt-1',
+      type: 'create_sale',
+      payload: { junk: true },
+      status: 'pending',
+      attempts: 0,
+      lastError: null,
+      createdAt: pastIso(10),
+      nextAttemptAt: pastIso(10),
+      actorId: null,
     });
     const validId = await insertItem({ createdAt: pastIso(5) });
 

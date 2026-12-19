@@ -21,10 +21,7 @@ function deny(status: number, message: string): OwnerCheckResult {
   return { ok: false, response: jsonResponse({ error: message }, status) };
 }
 
-export async function requireOwner(
-  req: Request,
-  admin: SupabaseClient,
-): Promise<OwnerCheckResult> {
+export async function requireOwner(req: Request, admin: SupabaseClient): Promise<OwnerCheckResult> {
   const authHeader = req.headers.get('Authorization') ?? '';
   if (!authHeader.startsWith('Bearer ')) return deny(401, 'Not signed in.');
 

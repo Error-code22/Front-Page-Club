@@ -8,15 +8,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Mail, Save, ShieldAlert, UserPlus } from 'lucide-react';
-import {
-  Badge,
-  Button,
-  EmptyState,
-  Modal,
-  PageHeader,
-  SearchBox,
-  useToast,
-} from '@/components';
+import { Badge, Button, EmptyState, Modal, PageHeader, SearchBox, useToast } from '@/components';
 import { useAuth } from '@/auth';
 import { supabase } from '@/lib/supabase';
 import { friendlyError, withTimeout } from '@/lib/errors';
@@ -30,7 +22,10 @@ const STAFF_ROLES: Array<[UserRole, string]> = [
   ['cashier', 'Cashier'],
 ];
 
-const ROLE_COLOR: Record<UserRole, 'gray' | 'green' | 'amber' | 'red' | 'blue' | 'purple' | 'brand'> = {
+const ROLE_COLOR: Record<
+  UserRole,
+  'gray' | 'green' | 'amber' | 'red' | 'blue' | 'purple' | 'brand'
+> = {
   owner: 'purple',
   manager: 'blue',
   cashier: 'gray',
@@ -60,10 +55,7 @@ export function StaffPage(): JSX.Element {
       try {
         setLoading(true);
         setError(null);
-        const { data, error: err } = await supabase
-          .from('profiles')
-          .select('*')
-          .order('full_name');
+        const { data, error: err } = await supabase.from('profiles').select('*').order('full_name');
         if (cancelledRef.current) return;
         if (err) {
           setError(friendlyError(err, role));
@@ -99,11 +91,19 @@ export function StaffPage(): JSX.Element {
   const ownerCount = list.filter((p) => p.role === 'owner' && p.is_active).length;
 
   const clearSaving = useCallback((id: string) => {
-    setSaving((prev) => { const next = { ...prev }; delete next[id]; return next; });
+    setSaving((prev) => {
+      const next = { ...prev };
+      delete next[id];
+      return next;
+    });
   }, []);
 
   const clearResetting = useCallback((id: string) => {
-    setResetting((prev) => { const next = { ...prev }; delete next[id]; return next; });
+    setResetting((prev) => {
+      const next = { ...prev };
+      delete next[id];
+      return next;
+    });
   }, []);
 
   const handleToggleActive = async (row: ProfileRow) => {
@@ -212,10 +212,14 @@ export function StaffPage(): JSX.Element {
           <ShieldAlert className="mx-auto h-12 w-12 text-danger" aria-hidden="true" />
           <h3 className="mt-3 text-lg font-bold text-fg">Staff management</h3>
           <p className="mt-1 text-sm text-muted">
-            Only the owner can view and manage staff. Your role ({role ?? '—'}) does not have access.
+            Only the owner can view and manage staff. Your role ({role ?? '—'}) does not have
+            access.
           </p>
           <div className="mt-6">
-            <Link to="/" className="min-h-tap inline-flex items-center gap-2 bg-brand text-brand-fg px-4 py-2 rounded-xl font-semibold text-sm">
+            <Link
+              to="/"
+              className="min-h-tap inline-flex items-center gap-2 bg-brand text-brand-fg px-4 py-2 rounded-xl font-semibold text-sm"
+            >
               Back to till
             </Link>
           </div>
@@ -283,7 +287,10 @@ export function StaffPage(): JSX.Element {
           title="No staff yet"
           description="Add your first team member to get started."
           action={
-            <Button onClick={() => setCreating(true)} leftIcon={<UserPlus className="h-4 w-4" aria-hidden="true" />}>
+            <Button
+              onClick={() => setCreating(true)}
+              leftIcon={<UserPlus className="h-4 w-4" aria-hidden="true" />}
+            >
               Add staff
             </Button>
           }
@@ -336,9 +343,7 @@ export function StaffPage(): JSX.Element {
                         {!isSelf && canDemote && (
                           <select
                             value={row.role}
-                            onChange={(e) =>
-                              handleRoleChange(row, e.target.value as UserRole)
-                            }
+                            onChange={(e) => handleRoleChange(row, e.target.value as UserRole)}
                             disabled={saving[row.id]}
                             className="min-h-tap pl-2 pr-2 py-1 rounded-lg border border-border bg-surface-2 text-fg text-xs focus:border-brand focus:outline-none"
                           >
@@ -357,7 +362,9 @@ export function StaffPage(): JSX.Element {
                             disabled={saving[row.id]}
                             loading={saving[row.id]}
                             aria-label={
-                              row.is_active ? `Deactivate ${row.full_name}` : `Reactivate ${row.full_name}`
+                              row.is_active
+                                ? `Deactivate ${row.full_name}`
+                                : `Reactivate ${row.full_name}`
                             }
                           >
                             {row.is_active ? 'Deactivate' : 'Reactivate'}
@@ -541,11 +548,17 @@ function CreateStaffSheet({ onClose, onCreated }: CreateStaffSheetProps): JSX.El
           className="min-h-tap w-full rounded-xl border border-border bg-surface-2 px-4 text-base text-fg focus:border-brand focus:outline-none"
         >
           {STAFF_ROLES.map(([value, label]) => (
-            <option key={value} value={value}>{label}</option>
+            <option key={value} value={value}>
+              {label}
+            </option>
           ))}
         </select>
       </div>
-      {err && <p role="alert" className="text-sm font-medium text-danger">{err}</p>}
+      {err && (
+        <p role="alert" className="text-sm font-medium text-danger">
+          {err}
+        </p>
+      )}
       <div className="flex gap-2">
         <Button type="button" variant="secondary" onClick={onClose} disabled={busy}>
           Cancel

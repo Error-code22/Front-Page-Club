@@ -85,7 +85,9 @@ export function ConfirmDialog({
       {description && <p className="text-sm text-muted mb-4">{description}</p>}
       {requireTypedText && (
         <div className="mb-4">
-          <label className="block text-xs text-muted mb-1">Type "{requireTypedText}" to confirm</label>
+          <label className="block text-xs text-muted mb-1">
+            Type "{requireTypedText}" to confirm
+          </label>
           <input
             type="text"
             value={typedText}
@@ -99,7 +101,10 @@ export function ConfirmDialog({
         </div>
       )}
       {requireExplicit && (
-        <div className="mb-4 flex items-start gap-2 cursor-pointer" onClick={() => setExplicit(!explicit)}>
+        <div
+          className="mb-4 flex items-start gap-2 cursor-pointer"
+          onClick={() => setExplicit(!explicit)}
+        >
           <input
             type="checkbox"
             checked={explicit}

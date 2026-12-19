@@ -35,12 +35,20 @@ export function UiPage(): JSX.Element {
             <div className="flex flex-wrap gap-2">
               <Button variant="primary">Primary</Button>
               <Button variant="secondary">Secondary</Button>
-              <Button variant="danger" onClick={() => error('Danger clicked')}>Danger</Button>
+              <Button variant="danger" onClick={() => error('Danger clicked')}>
+                Danger
+              </Button>
               <Button variant="ghost">Ghost</Button>
               <Button variant="success">Success</Button>
-              <Button variant="primary" size="sm" loading>Sm loading</Button>
-              <Button variant="primary" size="lg">Large</Button>
-              <Button variant="primary" disabled>Disabled</Button>
+              <Button variant="primary" size="sm" loading>
+                Sm loading
+              </Button>
+              <Button variant="primary" size="lg">
+                Large
+              </Button>
+              <Button variant="primary" disabled>
+                Disabled
+              </Button>
             </div>
           </section>
 
@@ -61,7 +69,9 @@ export function UiPage(): JSX.Element {
               <Badge color="amber">Low</Badge>
               <Badge color="red">Out</Badge>
               <Badge color="brand">Brand</Badge>
-              <Badge color="blue" size="md">Info</Badge>
+              <Badge color="blue" size="md">
+                Info
+              </Badge>
             </div>
           </section>
         </div>
@@ -82,14 +92,22 @@ export function UiPage(): JSX.Element {
         </div>
 
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
-          <Button onClick={() => setOpenSheet(true)} fullWidth>Open Sheet</Button>
-          <Button variant="ghost" onClick={() => setOpenModal(true)} fullWidth>Open Modal</Button>
-          <Button variant="danger" onClick={() => setOpenConfirm(true)} fullWidth>Open Confirm</Button>
+          <Button onClick={() => setOpenSheet(true)} fullWidth>
+            Open Sheet
+          </Button>
+          <Button variant="ghost" onClick={() => setOpenModal(true)} fullWidth>
+            Open Modal
+          </Button>
+          <Button variant="danger" onClick={() => setOpenConfirm(true)} fullWidth>
+            Open Confirm
+          </Button>
 
           <Sheet open={openSheet} onClose={() => setOpenSheet(false)} title="Bottom sheet">
             <p className="text-muted">Sheet content body.</p>
             <div className="mt-4 flex gap-2">
-              <Button variant="secondary" onClick={() => setOpenSheet(false)}>Close</Button>
+              <Button variant="secondary" onClick={() => setOpenSheet(false)}>
+                Close
+              </Button>
             </div>
           </Sheet>
           <Modal open={openModal} onClose={() => setOpenModal(false)} title="Centered modal">
@@ -113,13 +131,20 @@ export function UiPage(): JSX.Element {
           </section>
           <section className="bg-surface rounded-2xl p-5 border border-border space-y-3">
             <h3 className="text-sm font-semibold text-fg">Empty state</h3>
-            <EmptyState icon="📭" title="No sales yet" description="Start selling from the POS screen." />
+            <EmptyState
+              icon="📭"
+              title="No sales yet"
+              description="Start selling from the POS screen."
+            />
           </section>
         </div>
 
         <div className="space-y-2">
           <OfflineBadge className="w-fit" />
-          <Link to="/" className="min-h-tap inline-flex items-center gap-2 bg-brand text-brand-fg px-4 py-2 rounded-xl font-semibold">
+          <Link
+            to="/"
+            className="min-h-tap inline-flex items-center gap-2 bg-brand text-brand-fg px-4 py-2 rounded-xl font-semibold"
+          >
             Back to Sell
           </Link>
         </div>

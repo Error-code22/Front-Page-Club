@@ -50,9 +50,7 @@ export function NumberPad({
             'min-h-tap rounded-xl border border-white/10 flex items-center justify-center font-semibold text-xl active:scale-95',
             k.destructive ? 'bg-red/10 text-danger' : 'bg-surface-2 text-fg',
           )}
-          aria-label={
-            k.key === 'BACKSPACE' ? 'Backspace' : k.key === 'C' ? 'Clear' : k.label
-          }
+          aria-label={k.key === 'BACKSPACE' ? 'Backspace' : k.key === 'C' ? 'Clear' : k.label}
         >
           {k.label}
         </button>

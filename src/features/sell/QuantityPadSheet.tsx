@@ -9,7 +9,12 @@ export interface QuantityPadSheetProps {
   onSet: (quantity: number) => void;
 }
 
-export function QuantityPadSheet({ open, onClose, quantity, onSet }: QuantityPadSheetProps): JSX.Element | null {
+export function QuantityPadSheet({
+  open,
+  onClose,
+  quantity,
+  onSet,
+}: QuantityPadSheetProps): JSX.Element | null {
   const [value, setValue] = useState(String(Math.max(1, Math.floor(quantity))));
   const MAX_QTY = 999;
 
@@ -36,8 +41,12 @@ export function QuantityPadSheet({ open, onClose, quantity, onSet }: QuantityPad
           ))}
         </div>
         <div className="flex justify-end gap-2">
-          <Button variant="secondary" onClick={onClose}>Cancel</Button>
-          <Button onClick={handleSet} disabled={Number.parseInt(value, 10) === quantity}>Set</Button>
+          <Button variant="secondary" onClick={onClose}>
+            Cancel
+          </Button>
+          <Button onClick={handleSet} disabled={Number.parseInt(value, 10) === quantity}>
+            Set
+          </Button>
         </div>
       </div>
     </Sheet>

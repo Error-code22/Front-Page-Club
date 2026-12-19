@@ -10,7 +10,11 @@ import { formatDifferenceCents } from '@/lib/paymentMismatch';
 import { supabase } from '@/lib/supabase';
 import { withTimeout, friendlyError } from '@/lib/errors';
 import { receiptToText } from '@/features/sell/receiptText';
-import { localSaleToReceipt, serverReceiptToReceipt, type ReceiptMappingContext } from '@/features/sell/receiptData';
+import {
+  localSaleToReceipt,
+  serverReceiptToReceipt,
+  type ReceiptMappingContext,
+} from '@/features/sell/receiptData';
 import { Receipt } from '@/features/sell/Receipt';
 import { navigatorShareText } from '@/lib/clipboard';
 import type { LocalSale, ReceiptData } from '@/types/domain';
@@ -27,7 +31,10 @@ export interface ReceiptViewerProps {
   /** Manager/owner only: show the "Price mismatch" badge when payment_difference is non-zero. */
   canSeeMismatch?: boolean;
   onVoid: (sale: {
-    id: string; receiptNo: number | null; totalCents: number; cashierName: string | null;
+    id: string;
+    receiptNo: number | null;
+    totalCents: number;
+    cashierName: string | null;
   }) => void;
 }
 
@@ -48,17 +55,21 @@ export function ReceiptViewer({
 
   const load = useCallback(async () => {
     if (!open || !viewing) {
-      setData(null); setLoading(false); setError(null);
+      setData(null);
+      setLoading(false);
+      setError(null);
       return;
     }
-    setLoading(true); setError(null);
+    setLoading(true);
+    setError(null);
     try {
       let result: ReceiptData;
       if (viewing.kind === 'local') {
         result = localSaleToReceipt(viewing.sale, ctx);
       } else {
         const { data: raw, error } = await withTimeout(
-          supabase.rpc('get_receipt', { p_sale_id: viewing.saleId }), 15_000,
+          supabase.rpc('get_receipt', { p_sale_id: viewing.saleId }),
+          15_000,
         );
         if (error) throw error;
         result = serverReceiptToReceipt(raw as unknown as ReceiptResult, ctx);
@@ -71,7 +82,9 @@ export function ReceiptViewer({
     }
   }, [open, viewing, ctx]);
 
-  useEffect(() => { void load(); }, [load]);
+  useEffect(() => {
+    void load();
+  }, [load]);
 
   const handlePrint = useCallback(() => window.print(), []);
   const handleShare = useCallback(async () => {
@@ -98,7 +111,9 @@ export function ReceiptViewer({
           title="Could not load receipt"
           description={error}
           action={
-            <Button onClick={onClose} variant="secondary">Close</Button>
+            <Button onClick={onClose} variant="secondary">
+              Close
+            </Button>
           }
         />
       ) : data ? (
@@ -112,12 +127,27 @@ export function ReceiptViewer({
           )}
           <Receipt data={data} paperWidth={paperWidth} showControls={false} />
           <div className="mt-4 flex flex-col sm:flex-row gap-2">
-            <Button onClick={handlePrint} fullWidth>Print</Button>
-            <Button variant="secondary" onClick={handleShare} fullWidth>Share</Button>
+            <Button onClick={handlePrint} fullWidth>
+              Print
+            </Button>
+            <Button variant="secondary" onClick={handleShare} fullWidth>
+              Share
+            </Button>
             {canVoid && data.status !== 'voided' && navigator.onLine && (
-              <Button variant="danger" onClick={() => onVoid({
-                id: data.saleId, receiptNo: data.receiptNo, totalCents: data.totalCents, cashierName: data.cashierName,
-              })} fullWidth>Void sale</Button>
+              <Button
+                variant="danger"
+                onClick={() =>
+                  onVoid({
+                    id: data.saleId,
+                    receiptNo: data.receiptNo,
+                    totalCents: data.totalCents,
+                    cashierName: data.cashierName,
+                  })
+                }
+                fullWidth
+              >
+                Void sale
+              </Button>
             )}
           </div>
         </>

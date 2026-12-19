@@ -39,9 +39,7 @@ export function EnablePushNotifications(): JSX.Element {
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
-    setPermission(
-      typeof Notification === 'undefined' ? 'default' : Notification.permission,
-    );
+    setPermission(typeof Notification === 'undefined' ? 'default' : Notification.permission);
     setNotify(profile?.notifyLowStock ?? false);
     void (async (): Promise<void> => {
       try {
@@ -123,13 +121,7 @@ export function EnablePushNotifications(): JSX.Element {
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 mb-4">
         <h2 className="text-lg font-semibold text-fg">Notifications on this device</h2>
         <Badge
-          color={
-            permission === 'granted'
-              ? 'green'
-              : permission === 'denied'
-                ? 'red'
-                : 'amber'
-          }
+          color={permission === 'granted' ? 'green' : permission === 'denied' ? 'red' : 'amber'}
           size="sm"
         >
           {permissionLabel(permission)}
@@ -138,8 +130,8 @@ export function EnablePushNotifications(): JSX.Element {
 
       {vapidMissing && (
         <div className="mb-4 p-3 rounded-lg bg-amber/5 border border-amber/20 text-sm text-amber">
-          Setup needed: the owner must add the VAPID public key
-          ({'VITE_VAPID_PUBLIC_KEY'}) and redeploy before device notifications work.
+          Setup needed: the owner must add the VAPID public key ({'VITE_VAPID_PUBLIC_KEY'}) and
+          redeploy before device notifications work.
         </div>
       )}
 
@@ -147,16 +139,16 @@ export function EnablePushNotifications(): JSX.Element {
         <div className="mb-4 p-3 rounded-lg bg-amber/5 border border-amber/20 text-sm text-amber">
           <p className="font-semibold mb-1">Add to Home Screen first</p>
           <p className="text-[13px] leading-relaxed">
-            On iPhone/iPad, install this app to your Home Screen (Share → Add to
-            Home Screen), then enable notifications here.
+            On iPhone/iPad, install this app to your Home Screen (Share → Add to Home Screen), then
+            enable notifications here.
           </p>
         </div>
       )}
 
       {permission === 'denied' && (
         <div className="mb-4 p-3 rounded-lg bg-red/5 border border-red/20 text-sm text-red">
-          Notifications are blocked in this browser. Unblock them in your
-          browser's site settings for Front Page Club, then refresh.
+          Notifications are blocked in this browser. Unblock them in your browser's site settings
+          for Front Page Club, then refresh.
         </div>
       )}
 

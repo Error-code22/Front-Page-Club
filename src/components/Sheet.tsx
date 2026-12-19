@@ -57,7 +57,12 @@ export function Sheet({
         {title && (
           <div className="flex items-center gap-2 border-b border-border px-5 pt-4 pb-3">
             <h2 className="flex-1 text-lg sm:text-xl font-semibold text-fg">{title}</h2>
-            <button type="button" aria-label="Close" onClick={onClose} className="-ml-2 p-1 text-muted hover:text-fg focus:outline-none">
+            <button
+              type="button"
+              aria-label="Close"
+              onClick={onClose}
+              className="-ml-2 p-1 text-muted hover:text-fg focus:outline-none"
+            >
               ✕
             </button>
           </div>

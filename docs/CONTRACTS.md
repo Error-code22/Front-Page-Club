@@ -42,47 +42,47 @@ Currency: KES (integer cents on the client). Timezone: Africa/Nairobi. Language:
 
 ### Role capability matrix
 
-| Capability | cashier | manager | owner |
-|---|---|---|---|
-| Sell (incl. hold carts, split payments, tab sale) | yes | yes | yes |
-| Discount on a sale | no | yes | yes |
-| Sales history | own / this device, today | any day, any cashier, filters, void | same |
-| Void sale | no | yes | yes |
-| Stock list | read-only | yes | yes |
-| Product add/edit, restock, spoilage, stocktake, opening stock, movements | no | yes | yes |
-| Customers list/add, settle tab | yes | yes | yes |
-| Customer edit / deactivate, tab history | no | yes | yes |
-| Shifts | open/close own | + all shifts/variances | same |
-| Alerts list, acknowledge, push, reports, profit | no | yes | yes |
-| Staff management, audit log, owner settings | no | no | yes |
-| Device settings, Sync Issues, Sync now, export unsynced | yes | yes | yes |
+| Capability                                                               | cashier                  | manager                             | owner |
+| ------------------------------------------------------------------------ | ------------------------ | ----------------------------------- | ----- |
+| Sell (incl. hold carts, split payments, tab sale)                        | yes                      | yes                                 | yes   |
+| Discount on a sale                                                       | no                       | yes                                 | yes   |
+| Sales history                                                            | own / this device, today | any day, any cashier, filters, void | same  |
+| Void sale                                                                | no                       | yes                                 | yes   |
+| Stock list                                                               | read-only                | yes                                 | yes   |
+| Product add/edit, restock, spoilage, stocktake, opening stock, movements | no                       | yes                                 | yes   |
+| Customers list/add, settle tab                                           | yes                      | yes                                 | yes   |
+| Customer edit / deactivate, tab history                                  | no                       | yes                                 | yes   |
+| Shifts                                                                   | open/close own           | + all shifts/variances              | same  |
+| Alerts list, acknowledge, push, reports, profit                          | no                       | yes                                 | yes   |
+| Staff management, audit log, owner settings                              | no                       | no                                  | yes   |
+| Device settings, Sync Issues, Sync now, export unsynced                  | yes                      | yes                                 | yes   |
 
 ### Routes (wired by T12 in `src/routes.tsx`)
 
-| Path | Component (export from) | Roles |
-|---|---|---|
-| `/login` | `LoginPage` from `@/auth` | public |
-| `/reset-password` | `ResetPasswordPage` from `@/auth` | public |
-| `/` | `SellPage` from `@/features/sell` | all signed-in |
-| `/sales` | `SalesPage` from `@/features/sales` | all |
-| `/stock` | `InventoryPage` from `@/features/inventory` | all (read-only for cashier) |
-| `/stock/new` | `ProductFormPage` from `@/features/inventory` | manager, owner |
-| `/stock/:id/edit` | `ProductFormPage` from `@/features/inventory` | manager, owner |
-| `/stock/restock` | `RestockPage` from `@/features/inventory` | manager, owner |
-| `/stock/spoilage` | `SpoilagePage` from `@/features/inventory` | manager, owner |
-| `/stock/count` | `StocktakePage` from `@/features/inventory` | manager, owner |
-| `/stock/opening` | `OpeningStockPage` from `@/features/inventory` | manager, owner |
-| `/stock/:id/movements` | `MovementsPage` from `@/features/inventory` | manager, owner |
-| `/customers` | `CustomersPage` from `@/features/customers` | all |
-| `/shifts` | `ShiftsPage` from `@/features/shifts` | all |
-| `/alerts` | `AlertsPage` from `@/features/alerts` | manager, owner |
-| `/dashboard` | `DashboardPage` from `@/features/dashboard` | manager, owner |
-| `/staff` | `StaffPage` from `@/features/staff` | owner |
-| `/settings` | `SettingsPage` from `@/features/settings` | all |
-| `/sync` | `SyncIssuesPage` from `@/features/settings` | all |
-| `/audit` | `AuditLogPage` from `@/features/settings` | owner |
-| `/more` | `MorePage` (T12 shell) | all |
-| `/dev/ui` | `UiPage` from `@/dev/UiPage` | dev only |
+| Path                   | Component (export from)                        | Roles                       |
+| ---------------------- | ---------------------------------------------- | --------------------------- |
+| `/login`               | `LoginPage` from `@/auth`                      | public                      |
+| `/reset-password`      | `ResetPasswordPage` from `@/auth`              | public                      |
+| `/`                    | `SellPage` from `@/features/sell`              | all signed-in               |
+| `/sales`               | `SalesPage` from `@/features/sales`            | all                         |
+| `/stock`               | `InventoryPage` from `@/features/inventory`    | all (read-only for cashier) |
+| `/stock/new`           | `ProductFormPage` from `@/features/inventory`  | manager, owner              |
+| `/stock/:id/edit`      | `ProductFormPage` from `@/features/inventory`  | manager, owner              |
+| `/stock/restock`       | `RestockPage` from `@/features/inventory`      | manager, owner              |
+| `/stock/spoilage`      | `SpoilagePage` from `@/features/inventory`     | manager, owner              |
+| `/stock/count`         | `StocktakePage` from `@/features/inventory`    | manager, owner              |
+| `/stock/opening`       | `OpeningStockPage` from `@/features/inventory` | manager, owner              |
+| `/stock/:id/movements` | `MovementsPage` from `@/features/inventory`    | manager, owner              |
+| `/customers`           | `CustomersPage` from `@/features/customers`    | all                         |
+| `/shifts`              | `ShiftsPage` from `@/features/shifts`          | all                         |
+| `/alerts`              | `AlertsPage` from `@/features/alerts`          | manager, owner              |
+| `/dashboard`           | `DashboardPage` from `@/features/dashboard`    | manager, owner              |
+| `/staff`               | `StaffPage` from `@/features/staff`            | owner                       |
+| `/settings`            | `SettingsPage` from `@/features/settings`      | all                         |
+| `/sync`                | `SyncIssuesPage` from `@/features/settings`    | all                         |
+| `/audit`               | `AuditLogPage` from `@/features/settings`      | owner                       |
+| `/more`                | `MorePage` (T12 shell)                         | all                         |
+| `/dev/ui`              | `UiPage` from `@/dev/UiPage`                   | dev only                    |
 
 Feature pages render their own `<PageHeader>`/title inside the shell's content area; they must NOT
 render their own top bar, bottom nav or side nav (the app shell owns those).
@@ -92,21 +92,31 @@ render their own top bar, bottom nav or side nav (the app shell owns those).
 ## 2. Foundation (written in Phase 0 — READ ONLY for subagents)
 
 ### `@/lib/env`
+
 ```ts
 export const APP_NAME: string; // "Front Page Club"
 export const env: {
-  appName: string; supabaseUrl: string; supabaseAnonKey: string; vapidPublicKey: string;
-  isSupabaseConfigured: boolean; hasVapidKey: boolean; isDev: boolean; mode: string;
-  appVersion: string; buildTime: string;
+  appName: string;
+  supabaseUrl: string;
+  supabaseAnonKey: string;
+  vapidPublicKey: string;
+  isSupabaseConfigured: boolean;
+  hasVapidKey: boolean;
+  isDev: boolean;
+  mode: string;
+  appVersion: string;
+  buildTime: string;
 };
 ```
 
 ### `@/lib/supabase`
+
 ```ts
 export const supabase: SupabaseClient; // anon key only, session persisted
 ```
 
 ### `@/lib/money`
+
 ```ts
 export function toCents(value: number | string | null | undefined): number;
 export function fromCents(cents: number): number;
@@ -114,17 +124,23 @@ export function formatKES(cents: number, opts?: { symbol?: boolean }): string; /
 export function formatCentsPlain(cents: number): string; // "1,250.50"
 export function sumCents(values: readonly number[]): number;
 export function lineTotalCents(unitPriceCents: number, quantity: number): number;
-export function computeSubtotalCents(lines: readonly { unitPriceCents: number; quantity: number }[]): number;
+export function computeSubtotalCents(
+  lines: readonly { unitPriceCents: number; quantity: number }[],
+): number;
 export function computeDiscountCents(subtotalCents: number, discountCents: number): number;
 export function computeTotalCents(subtotalCents: number, discountCents: number): number;
 export function paymentsTotalCents(payments: readonly { amountCents: number }[]): number;
-export function remainderCents(totalCents: number, payments: readonly { amountCents: number }[]): number;
+export function remainderCents(
+  totalCents: number,
+  payments: readonly { amountCents: number }[],
+): number;
 export function changeDueCents(totalCents: number, tenderedCents: number): number;
 export function parseAmountToCents(input: string): number | null;
 export function centsToInput(cents: number): string;
 ```
 
 ### `@/lib/ids`
+
 ```ts
 export const DEVICE_ID_PATTERN: RegExp;
 export function uuid(): string;
@@ -135,8 +151,12 @@ export function formatLocalRef(deviceId: string, counter: number, pad?: number):
 ```
 
 ### `@/lib/errors`
+
 ```ts
-export class AppError extends Error { readonly code: AppErrorCode; constructor(message: string, code?: AppErrorCode); }
+export class AppError extends Error {
+  readonly code: AppErrorCode;
+  constructor(message: string, code?: AppErrorCode);
+}
 export const TIMEOUT_ERROR_MESSAGE: string;
 export const NETWORK_ERROR_MESSAGE: string;
 export function withTimeout<T>(promise: PromiseLike<T>, ms?: number, message?: string): Promise<T>;
@@ -148,6 +168,7 @@ export function validatePassword(password: string): string | null;
 ```
 
 ### `@/lib/time`
+
 ```ts
 export const TIMEZONE = 'Africa/Nairobi';
 export function nowIso(): string;
@@ -155,7 +176,10 @@ export function toNairobiDateString(input?: Date | string | number): string; // 
 export function todayNairobi(now?: Date | number): string;
 export function addDaysNairobi(dateStr: string, days: number): string;
 export function nairobiDayRange(dateStr: string): { fromIso: string; toIso: string }; // [from, to)
-export function nairobiRange(startDate: string, endDate: string): { fromIso: string; toIso: string };
+export function nairobiRange(
+  startDate: string,
+  endDate: string,
+): { fromIso: string; toIso: string };
 export function formatTimeNairobi(iso: string | Date | null | undefined): string;
 export function formatDateNairobi(iso: string | Date | null | undefined): string;
 export function formatShortDateNairobi(iso: string | Date | null | undefined): string;
@@ -169,33 +193,54 @@ export function nairobiLocalInputToIso(value: string): string | null;
 ```
 
 ### `@/lib/preferences`
+
 ```ts
-export const PREF_KEYS = { paperWidth: 'pref_paper_width', soundEnabled: 'pref_sound_enabled', theme: 'pref_theme' };
+export const PREF_KEYS = {
+  paperWidth: 'pref_paper_width',
+  soundEnabled: 'pref_sound_enabled',
+  theme: 'pref_theme',
+};
 export const DEFAULT_DEVICE_PREFERENCES: DevicePreferences; // { receiptPaperWidth: '58', soundEnabled: true, theme: 'dark' }
 export async function getDevicePreferences(): Promise<DevicePreferences>;
-export async function setDevicePreference<K extends keyof DevicePreferences>(key: K, value: DevicePreferences[K]): Promise<void>;
+export async function setDevicePreference<K extends keyof DevicePreferences>(
+  key: K,
+  value: DevicePreferences[K],
+): Promise<void>;
 export function applyTheme(theme: 'dark' | 'light'): void;
 ```
 
 ### `@/db/dexie`
+
 ```ts
 export class ClubDb extends Dexie {
-  products: Table<ProductRow, string>; categories: Table<CategoryRow, string>;
-  stockLevels: Table<StockLevelRow, string>; customers: Table<CustomerRow, string>;
-  settings: Table<SettingRow, string>; outbox: Table<OutboxItem, string>;
-  localSales: Table<LocalSale, string>; meta: Table<MetaRow, string>;
+  products: Table<ProductRow, string>;
+  categories: Table<CategoryRow, string>;
+  stockLevels: Table<StockLevelRow, string>;
+  customers: Table<CustomerRow, string>;
+  settings: Table<SettingRow, string>;
+  outbox: Table<OutboxItem, string>;
+  localSales: Table<LocalSale, string>;
+  meta: Table<MetaRow, string>;
 }
 export const db: ClubDb;
 ```
 
 ### `@/db/meta`
+
 ```ts
 export const META = {
-  deviceId: 'device_id', saleCounter: 'sale_counter', cachedProfile: 'cached_profile',
-  openShift: 'open_shift', lastSyncAt: 'last_sync_at', lastPullAt: 'last_pull_at',
-  cursorProducts: 'cursor_products', cursorStockLevels: 'cursor_stock_levels',
-  clockDrift: 'clock_drift_warning', closeShiftResultPrefix: 'close_shift_result:',
-  lastAuthAt: 'last_auth_at', dashboardCachePrefix: 'dashboard_cache:',
+  deviceId: 'device_id',
+  saleCounter: 'sale_counter',
+  cachedProfile: 'cached_profile',
+  openShift: 'open_shift',
+  lastSyncAt: 'last_sync_at',
+  lastPullAt: 'last_pull_at',
+  cursorProducts: 'cursor_products',
+  cursorStockLevels: 'cursor_stock_levels',
+  clockDrift: 'clock_drift_warning',
+  closeShiftResultPrefix: 'close_shift_result:',
+  lastAuthAt: 'last_auth_at',
+  dashboardCachePrefix: 'dashboard_cache:',
 };
 export function closeShiftResultKey(shiftId: string): string; // `close_shift_result:${id}`
 export function dashboardCacheKey(cacheKey: string): string;
@@ -208,25 +253,39 @@ export async function setCachedProfile(profile: CachedProfile | null): Promise<v
 ```
 
 ### `@/db/settings`
+
 ```ts
-export const SETTING_KEYS = { clubName: 'club_name', currency: 'currency', timezone: 'timezone',
-  receiptFooter: 'receipt_footer', defaultLowStockThreshold: 'default_low_stock_threshold',
-  requireOpenShift: 'require_open_shift', autoLockMinutes: 'auto_lock_minutes' };
+export const SETTING_KEYS = {
+  clubName: 'club_name',
+  currency: 'currency',
+  timezone: 'timezone',
+  receiptFooter: 'receipt_footer',
+  defaultLowStockThreshold: 'default_low_stock_threshold',
+  requireOpenShift: 'require_open_shift',
+  autoLockMinutes: 'auto_lock_minutes',
+};
 export type SettingKey = (typeof SETTING_KEYS)[keyof typeof SETTING_KEYS];
 export const DEFAULT_SETTINGS: AppSettings; // clubName "Front Page Club", footer "Thank you, come again!", threshold 5, requireOpenShift false, autoLockMinutes 0
 export function settingsRowsToAppSettings(rows: readonly SettingRow[]): AppSettings;
-export function appSettingsToRows(patch: Partial<AppSettings>): { key: SettingKey; value: JsonValue }[];
+export function appSettingsToRows(
+  patch: Partial<AppSettings>,
+): { key: SettingKey; value: JsonValue }[];
 export async function writeSettingLocal(key: SettingKey, value: JsonValue): Promise<void>;
 ```
 
 ### `@/db/stock`
+
 ```ts
 export function pendingQtyByProduct(sales: readonly LocalSale[]): Record<string, number>;
 export function availableQty(stockQty: number, pendingQty: number): number;
-export function computeAvailableStock(stockLevels: readonly Pick<StockLevelRow,'product_id'|'quantity'>[], sales: readonly LocalSale[]): Record<string, number>;
+export function computeAvailableStock(
+  stockLevels: readonly Pick<StockLevelRow, 'product_id' | 'quantity'>[],
+  sales: readonly LocalSale[],
+): Record<string, number>;
 ```
 
 ### `@/db/hooks` (reactive, read-only)
+
 ```ts
 export function useProducts(): ProductRow[] | undefined;
 export function useCategories(): CategoryRow[] | undefined;
@@ -244,6 +303,7 @@ export function useAvailableStock(): Record<string, number>; // productId -> ava
 ```
 
 ### `@/types/db` and `@/types/domain`
+
 See the files. Every DB row/RPC/view has a type. Important domain types:
 `CartLine`, `CartState`, `EMPTY_CART`, `HeldCart`, `PaymentDraft`, `CreateSaleInput`, `OutboxType`,
 `OutboxItem`, `OpenShiftPayload`, `CloseShiftPayload`, `AddCustomerPayload`, `RecordTabPaymentPayload`,
@@ -252,6 +312,7 @@ See the files. Every DB row/RPC/view has a type. Important domain types:
 `SyncNowResult`, `MetaRow`.
 
 Conventions:
+
 - `CartLine.unitPriceCents`, `PaymentDraft.amountCents`, `PaymentDraft.tenderedCents` are cents.
 - `CreateSalePayload` fields (`discount`, `payments[].amount`, `tendered`) are KES major units.
 - Settings `value` in DB is JSON: `club_name` string, `default_low_stock_threshold` number,
@@ -280,16 +341,24 @@ export interface ButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElemen
 export function Button(props: ButtonProps): React.ReactElement;
 
 // IconButton.tsx  (extends button attrs; `label` is required and sets aria-label)
-export interface IconButtonProps extends Omit<React.ButtonHTMLAttributes<HTMLButtonElement>, 'children'> {
-  label: string; icon: React.ReactNode; variant?: 'primary' | 'secondary' | 'danger' | 'ghost';
+export interface IconButtonProps extends Omit<
+  React.ButtonHTMLAttributes<HTMLButtonElement>,
+  'children'
+> {
+  label: string;
+  icon: React.ReactNode;
+  variant?: 'primary' | 'secondary' | 'danger' | 'ghost';
   size?: 'sm' | 'md' | 'lg'; // min 48x48 for md/lg, 40x40 sm
 }
 export function IconButton(props: IconButtonProps): React.ReactElement;
 
 // Sheet.tsx — bottom sheet on mobile, centered panel on >=sm; closes on Escape/backdrop
 export interface SheetProps {
-  open: boolean; onClose: () => void; title?: string;
-  children: React.ReactNode; footer?: React.ReactNode;
+  open: boolean;
+  onClose: () => void;
+  title?: string;
+  children: React.ReactNode;
+  footer?: React.ReactNode;
   size?: 'sm' | 'md' | 'lg'; // default 'md'
   fullHeight?: boolean;
 }
@@ -303,15 +372,18 @@ export function Modal(props: ModalProps): React.ReactElement | null;
 export type ToastVariant = 'info' | 'success' | 'error' | 'warning';
 export interface ToastApi {
   show(message: string, variant?: ToastVariant, durationMs?: number): void;
-  success(message: string): void; error(message: string): void;
-  info(message: string): void; warning(message: string): void;
+  success(message: string): void;
+  error(message: string): void;
+  info(message: string): void;
+  warning(message: string): void;
 }
 export function ToastProvider(props: { children: React.ReactNode }): React.ReactElement;
 export function useToast(): ToastApi; // throws if used outside ToastProvider
 
 // NumberPad.tsx — big buttons 1-9, 0, 00, ⌫, C; `value` is a digit/decimal string e.g. "1250.50"
 export interface NumberPadProps {
-  value: string; onChange: (next: string) => void;
+  value: string;
+  onChange: (next: string) => void;
   allowDecimal?: boolean; // default true
   maxLength?: number; // default 12
   className?: string;
@@ -321,8 +393,12 @@ export function NumberPad(props: NumberPadProps): React.ReactElement;
 
 // SearchBox.tsx
 export interface SearchBoxProps {
-  value: string; onChange: (value: string) => void; placeholder?: string;
-  autoFocus?: boolean; className?: string; inputRef?: React.Ref<HTMLInputElement>;
+  value: string;
+  onChange: (value: string) => void;
+  placeholder?: string;
+  autoFocus?: boolean;
+  className?: string;
+  inputRef?: React.Ref<HTMLInputElement>;
   onKeyDown?: React.KeyboardEventHandler<HTMLInputElement>;
   'aria-label'?: string;
 }
@@ -332,14 +408,18 @@ export function SearchBox(props: SearchBoxProps): React.ReactElement;
 export interface BadgeProps {
   children: React.ReactNode;
   color?: 'gray' | 'green' | 'amber' | 'red' | 'blue' | 'purple' | 'brand'; // default 'gray'
-  size?: 'sm' | 'md'; className?: string;
+  size?: 'sm' | 'md';
+  className?: string;
 }
 export function Badge(props: BadgeProps): React.ReactElement;
 
 // EmptyState.tsx
 export interface EmptyStateProps {
-  icon?: React.ReactNode; title: string; description?: string;
-  action?: React.ReactNode; className?: string;
+  icon?: React.ReactNode;
+  title: string;
+  description?: string;
+  action?: React.ReactNode;
+  className?: string;
 }
 export function EmptyState(props: EmptyStateProps): React.ReactElement;
 
@@ -349,10 +429,13 @@ export function SkeletonRows(props: { count?: number; className?: string }): Rea
 
 // ConfirmDialog.tsx — destructive confirm with typed/explicit step
 export interface ConfirmDialogProps {
-  open: boolean; onClose: () => void; onConfirm: () => void | Promise<void>;
-  title: string; description?: React.ReactNode;
+  open: boolean;
+  onClose: () => void;
+  onConfirm: () => void | Promise<void>;
+  title: string;
+  description?: React.ReactNode;
   confirmLabel?: string; // default "Confirm"
-  cancelLabel?: string;  // default "Cancel"
+  cancelLabel?: string; // default "Cancel"
   destructive?: boolean; // default false (red confirm button)
   requireExplicit?: boolean; // user must tick "I understand" checkbox before confirm enabled
   requireTypedText?: string; // user must type this exact text before confirm enabled
@@ -365,7 +448,11 @@ export function OfflineBadge(props: { className?: string }): React.ReactElement;
 
 // PageHeader.tsx — page title row (title, optional subtitle, optional back link, actions slot)
 export interface PageHeaderProps {
-  title: string; subtitle?: string; backTo?: string; actions?: React.ReactNode; className?: string;
+  title: string;
+  subtitle?: string;
+  backTo?: string;
+  actions?: React.ReactNode;
+  className?: string;
 }
 export function PageHeader(props: PageHeaderProps): React.ReactElement;
 
@@ -384,18 +471,33 @@ Must keep `src/sync/index.ts` as the barrel for cross-feature imports:
 
 ```ts
 // ---- from '@/sync' (barrel) ----
-export { enqueueCreateSale, enqueueOpenShift, enqueueCloseShift, enqueueAddCustomer,
-         enqueueRecordTabPayment, retryOutboxItem, dismissOutboxItem, exportUnsyncedSales,
-         OUTBOX_CHANGED_EVENT } from './outbox';
+export {
+  enqueueCreateSale,
+  enqueueOpenShift,
+  enqueueCloseShift,
+  enqueueAddCustomer,
+  enqueueRecordTabPayment,
+  retryOutboxItem,
+  dismissOutboxItem,
+  exportUnsyncedSales,
+  OUTBOX_CHANGED_EVENT,
+} from './outbox';
 export type { CreateSaleEnqueueResult } from './outbox';
 export { startSync, stopSync, syncNow, processOutboxOnce } from './engine';
 export { pullAll } from './pull';
 export { useSyncStatus, useClockDriftWarning } from './status';
-export { startRealtime, stopRealtime, useRealtimeEvent, ALERT_EVENT, DATA_CHANGED_EVENT } from './realtime';
+export {
+  startRealtime,
+  stopRealtime,
+  useRealtimeEvent,
+  ALERT_EVENT,
+  DATA_CHANGED_EVENT,
+} from './realtime';
 export { classifyError, backoffDelayMs } from './engine';
 ```
 
 ### Outbox enqueue API (`src/sync/outbox.ts`)
+
 ```ts
 export const OUTBOX_CHANGED_EVENT = 'fpc:outbox-changed';
 
@@ -431,14 +533,21 @@ export function enqueueCreateSale(input: CreateSaleInput): Promise<CreateSaleEnq
 export function enqueueOpenShift(openingFloatCents: number): Promise<string>;
 
 /** Removes meta open_shift, queues 'close_shift' { shift_id, counted_cash_cents, notes }. */
-export function enqueueCloseShift(shiftId: string, countedCashCents: number, notes: string | null): Promise<void>;
+export function enqueueCloseShift(
+  shiftId: string,
+  countedCashCents: number,
+  notes: string | null,
+): Promise<void>;
 
 /** Creates CustomerRow { id: uuid(), name, phone, notes: null, is_active: true, created_at } in Dexie + queues 'add_customer'. Returns the row. */
 export function enqueueAddCustomer(name: string, phone: string | null): Promise<CustomerRow>;
 
 /** Queues 'record_tab_payment' { customer_id, amount_cents, method, reference, created_at }. */
 export function enqueueRecordTabPayment(input: {
-  customerId: string; amountCents: number; method: 'cash' | 'mpesa' | 'card'; reference?: string | null;
+  customerId: string;
+  amountCents: number;
+  method: 'cash' | 'mpesa' | 'card';
+  reference?: string | null;
 }): Promise<void>;
 
 /** Resets a failed/pending item to pending (attempts=0, nextAttemptAt=now, lastError=null). */
@@ -450,6 +559,7 @@ export function exportUnsyncedSales(): Promise<number>;
 ```
 
 ### Engine (`src/sync/engine.ts`)
+
 ```ts
 export type ErrorClass = 'retryable' | 'permanent';
 export function classifyError(error: unknown): { kind: ErrorClass; message: string };
@@ -459,12 +569,18 @@ export function backoffDelayMs(attempts: number, random?: () => number): number;
 // Exponential with jitter, capped at 300_000 ms (5 min). attempts >= 1.
 
 /** Process FIFO outbox once. Never throws. Resets stale 'sending' → 'pending' at start. */
-export function processOutboxOnce(): Promise<{ processed: number; failed: number; stoppedByError: boolean }>;
+export function processOutboxOnce(): Promise<{
+  processed: number;
+  failed: number;
+  stoppedByError: boolean;
+}>;
 export function startSync(): void; // idempotent: triggers listed in PROMPT §5.2(6) + periodic pull + realtime
-export function stopSync(): void;  // removes listeners/timers and stops realtime
+export function stopSync(): void; // removes listeners/timers and stops realtime
 export function syncNow(): Promise<SyncNowResult>;
 ```
+
 Engine behaviour (must match PROMPT §5.2 & §11):
+
 - FIFO by `createdAt` asc (tie-break id). Only items `status = 'pending'` with `nextAttemptAt <= now`
   (and any stale `sending` reset to pending).
 - Validate item payload with zod per type before sending; invalid/corrupt payload → permanent `failed`
@@ -479,7 +595,7 @@ Engine behaviour (must match PROMPT §5.2 & §11):
   - `record_tab_payment`: `rpc('record_tab_payment', { p_customer_id, p_amount: fromCents(amount_cents), p_method, p_reference })`.
 - `duplicate: true` counts as success.
 - On `create_sale` success: update localSales row `{ synced: true, failed: false, syncError: null,
-  serverReceiptNo, serverTotalCents: toCents(total) }`, delete outbox item; record clock drift via
+serverReceiptNo, serverTotalCents: toCents(total) }`, delete outbox item; record clock drift via
   `clockDriftWarning(payload.sold_at)` → if non-null store in meta `META.clockDrift`, else clear it;
   then `await pullAll()` (ignore pull failures). On other success: delete outbox item.
 - Retryable error: item `status: 'pending'`, `attempts+1`, `lastError` friendly message,
@@ -495,9 +611,11 @@ Engine behaviour (must match PROMPT §5.2 & §11):
 - All network calls silently skipped/failed while offline (never throw to callers).
 
 ### Pull (`src/sync/pull.ts`)
+
 ```ts
 export async function pullAll(): Promise<void>;
 ```
+
 - If offline or no Supabase session → return silently.
 - Incremental with cursors in meta (`META.cursorProducts`, `META.cursorStockLevels`): fetch rows with
   `updated_at > cursor` ordered by `updated_at` asc (page 1000, loop while page full), upsert into
@@ -509,27 +627,32 @@ export async function pullAll(): Promise<void>;
 - Store `META.lastPullAt = nowIso()` on success.
 
 ### Realtime (`src/sync/realtime.ts`)
+
 ```ts
-export const ALERT_EVENT = 'fpc:alert';            // detail: AlertRow
+export const ALERT_EVENT = 'fpc:alert'; // detail: AlertRow
 export const DATA_CHANGED_EVENT = 'fpc:data-changed'; // detail: { table: 'stock_levels' | 'products' | 'alerts' }
 export function startRealtime(): void; // idempotent; subscribes when online + session
-export function stopRealtime(): void;  // removes all channels (logout)
+export function stopRealtime(): void; // removes all channels (logout)
 export function useRealtimeEvent<T>(event: string, handler: (detail: T) => void): void; // stable listener hook
 ```
+
 - Subscribe to postgres_changes on `stock_levels`, `products` (all roles) → debounce pullAll() (~500ms)
   and dispatch `DATA_CHANGED_EVENT`. For manager/owner also `alerts` INSERT → dispatch `ALERT_EVENT`
   with the new row and `DATA_CHANGED_EVENT`.
 - Clean up on logout (`stopSync`), reconnect on window `online`.
 
 ### Status (`src/sync/status.ts`)
+
 ```ts
 export function useSyncStatus(): SyncStatus; // live from Dexie + navigator.onLine + engine events
 export function useClockDriftWarning(): string | null; // live meta META.clockDrift
 ```
+
 `unsyncedSalesCount` = localSales where `synced === false`. `pendingCount` = outbox items with status
 'pending' or 'sending'. `failedCount` = outbox items with status 'failed'.
 
 ### Tests required for T2 (`src/sync/*.test.ts`, use `fake-indexeddb`, mock `@/lib/supabase`)
+
 - error classification (network, timeout, 500, 401/PGRST301 retryable; validation/business/P0001 4xx permanent);
 - backoff exponential + cap 5 min + jitter bounds;
 - engine FIFO ordering, retryable stops the cycle and backs off, permanent marks failed & continues,
@@ -545,6 +668,7 @@ export function useClockDriftWarning(): string | null; // live meta META.clockDr
 ## 5. Auth contract — T3 owns `src/auth/**`
 
 Barrel `src/auth/index.ts` exports:
+
 ```ts
 export { AuthProvider } from './AuthProvider';
 export { useAuth } from './useAuth'; // returns AuthContextValue
@@ -553,6 +677,7 @@ export { LoginPage } from './LoginPage';
 export { ResetPasswordPage } from './ResetPasswordPage';
 export { LockScreen } from './LockScreen';
 ```
+
 - `AuthProvider({ children })`: initialise from `supabase.auth.getSession()`; load profile from
   `profiles` table (select id, full_name, email, phone, role, is_active, notify_low_stock); cache
   `CachedProfile` via `setCachedProfile` + meta `last_auth_at`. Offline with stored session + cached
@@ -571,7 +696,7 @@ export { LockScreen } from './LockScreen';
   role not allowed → friendly "You don't have access to this page" with link to `/`.
 - `LoginPage`: email + password form, friendly errors (`friendlyError`), no sign-up link; "Forgot
   password?" → sends reset email (`supabase.auth.resetPasswordForEmail(email, { redirectTo:
-  window.location.origin + '/reset-password' })`) with a toast/notice; shows `notice` banner from
+window.location.origin + '/reset-password' })`) with a toast/notice; shows `notice` banner from
   auth context; shows an offline note if `!navigator.onLine` (can't log in offline unless a cached
   session exists); if already signed in → `<Navigate to={location.state?.from ?? '/'} replace />`.
   Include a small first-run note: "Owner account? Create it in Supabase (Authentication → Users)."
@@ -587,8 +712,9 @@ export { LockScreen } from './LockScreen';
 ## 6. Edge functions contract — T4 owns `supabase/functions/**`
 
 Files:
+
 - `supabase/functions/_shared/cors.ts`: `corsHeaders` (allows `authorization, x-client-info, apikey,
-  content-type, x-webhook-secret`) + `jsonResponse(body, status)` + `handleOptions(req)`.
+content-type, x-webhook-secret`) + `jsonResponse(body, status)` + `handleOptions(req)`.
 - `supabase/functions/_shared/supabase.ts`: `createAdminClient()` using
   `SUPABASE_URL` + `SUPABASE_SERVICE_ROLE_KEY` (Deno.env) with `@supabase/supabase-js` v2
   (`jsr:@supabase/supabase-js@2` or `npm:@supabase/supabase-js@2`), auth persistSession false.
@@ -615,9 +741,9 @@ Files:
     without PII/secrets.
   - CORS + OPTIONS; clear JSON errors + status codes; never log secrets.
 - `supabase/functions/create-staff/index.ts` — PROMPT §7.2 exactly: POST JSON `{ email, password,
-  full_name, phone?, role }`; validate email format, password ≥ 8 chars, role ∈ owner|manager|cashier,
+full_name, phone?, role }`; validate email format, password ≥ 8 chars, role ∈ owner|manager|cashier,
   full_name non-empty; caller must be active owner; `auth.admin.createUser({ email, password,
-  email_confirm: true, user_metadata: { full_name } })`; handle already-exists (409 with friendly
+email_confirm: true, user_metadata: { full_name } })`; handle already-exists (409 with friendly
   message); upsert/update the profile row with role, phone, full_name; return `{ id }` (201).
 - `supabase/functions/mpesa/README.md` — STUB ONLY (design notes: Daraja STK Push request
   `/mpesa/stkpush/v1/processrequest`, callback updating `payments.status` via
@@ -632,14 +758,20 @@ Files:
 ## 7. Wave 2 feature contracts
 
 ### T5 `src/features/sell/**` (exports from `src/features/sell/index.ts`)
+
 ```ts
 export { SellPage } from './SellPage';
 export { hasUnfinishedCart } from './cartStore'; // true if cart has lines OR held carts exist
 ```
+
 Other modules consumed by T8 (Wave 3) — keep these exact paths/exports:
+
 ```ts
 // src/features/sell/Receipt.tsx
-export interface ReceiptProps { data: ReceiptData; paperWidth?: PaperWidth } // default '58'
+export interface ReceiptProps {
+  data: ReceiptData;
+  paperWidth?: PaperWidth;
+} // default '58'
 export function Receipt(props: ReceiptProps): React.ReactElement;
 // Root element has class "receipt-print" + `receipt-58` or `receipt-80`; print CSS in ./receipt.css.
 
@@ -647,11 +779,21 @@ export function Receipt(props: ReceiptProps): React.ReactElement;
 export function receiptToText(data: ReceiptData, paperWidth?: PaperWidth): string; // unit-tested
 
 // src/features/sell/receiptData.ts
-export interface ReceiptMappingContext { clubName: string; footer: string; cashierName?: string | null; localRef?: string | null }
+export interface ReceiptMappingContext {
+  clubName: string;
+  footer: string;
+  cashierName?: string | null;
+  localRef?: string | null;
+}
 export function localSaleToReceipt(sale: LocalSale, ctx: ReceiptMappingContext): ReceiptData;
-export function serverReceiptToReceipt(result: ReceiptResult, ctx: ReceiptMappingContext): ReceiptData;
+export function serverReceiptToReceipt(
+  result: ReceiptResult,
+  ctx: ReceiptMappingContext,
+): ReceiptData;
 ```
+
 SellPage spec = PROMPT §6.2 in full. Key implementation notes:
+
 - Cart state in `cartStore.ts` (custom store with `useSyncExternalStore`, or reducer/context — no new
   deps). Cart persists across navigation while the app is mounted (module-level store).
 - Product tiles memoised (`React.memo`), `useDeferredValue` for search, 300+ products smooth.
@@ -679,15 +821,17 @@ SellPage spec = PROMPT §6.2 in full. Key implementation notes:
 - Tests: cart totals (`cartStore` pure helpers or cart reducer), `receiptToText`.
 
 ### T6 `src/features/inventory/**` (exports from `src/features/inventory/index.ts`)
+
 ```ts
-export { InventoryPage } from './InventoryPage';        // list: all roles; cashier read-only
-export { ProductFormPage } from './ProductFormPage';    // /stock/new + /stock/:id/edit
-export { RestockPage } from './RestockPage';            // single + bulk restock
-export { SpoilagePage } from './SpoilagePage';          // quantity + required reason
-export { StocktakePage } from './StocktakePage';        // counted numbers, preview, submit, save in progress locally
-export { OpeningStockPage } from './OpeningStockPage';  // CSV paste/upload + preview + create products + opening movements
-export { MovementsPage } from './MovementsPage';        // /stock/:id/movements history (online)
+export { InventoryPage } from './InventoryPage'; // list: all roles; cashier read-only
+export { ProductFormPage } from './ProductFormPage'; // /stock/new + /stock/:id/edit
+export { RestockPage } from './RestockPage'; // single + bulk restock
+export { SpoilagePage } from './SpoilagePage'; // quantity + required reason
+export { StocktakePage } from './StocktakePage'; // counted numbers, preview, submit, save in progress locally
+export { OpeningStockPage } from './OpeningStockPage'; // CSV paste/upload + preview + create products + opening movements
+export { MovementsPage } from './MovementsPage'; // /stock/:id/movements history (online)
 ```
+
 - List from Dexie `useProducts`, `useCategories`, `useAvailableStock` (or stockLevels), filters
   All/Low/Out/Inactive, search, sort name/quantity/status, category grouping, status colors. Cashier:
   read-only (no add/edit/restock links).
@@ -717,12 +861,14 @@ export { MovementsPage } from './MovementsPage';        // /stock/:id/movements 
   RPC `quantity` or call `pullAll()` and await). Errors via `friendlyError(err, role)` toast.
 
 ### T7 `src/features/customers/**` + `src/features/shifts/**`
+
 ```ts
 // src/features/customers/index.ts
 export { CustomersPage } from './CustomersPage';
 // src/features/shifts/index.ts
 export { ShiftsPage } from './ShiftsPage';
 ```
+
 - Customers: list/search from Dexie `useCustomers()` (add customer via `enqueueAddCustomer` — works
   offline), balances from RPC `get_customer_balances` (online; cache last result in meta key
   `balances_cache` so page shows last values offline with a hint), show balance KES; Settle tab
@@ -746,6 +892,7 @@ export { ShiftsPage } from './ShiftsPage';
 ## 8. Wave 3 feature contracts
 
 ### T8 `src/features/sales/**` → `export { SalesPage } from './SalesPage'` (in `index.ts`)
+
 - Cashier: today's sales (Nairobi day) from `useLocalSales()` filtered to today + (when online)
   fetched own sales not in local DB (`from('sales').select(...).eq('cashier_id', profile.userId)...`
   then receipt via `get_receipt` or `localSales`), with sync badge Synced / Waiting / Failed.
@@ -768,6 +915,7 @@ export { ShiftsPage } from './ShiftsPage';
 - Row rendering with big tap targets; empty states.
 
 ### T9 `src/features/dashboard/**` → `export { DashboardPage } from './DashboardPage'` (in `index.ts`)
+
 - Manager/owner only (route-guarded too). Online-only data, but cache last loaded payload per filter
   key in meta `dashboardCacheKey(key)` and show it with an "Offline — showing last loaded data" banner
   when offline or fetch fails.
@@ -784,11 +932,11 @@ export { ShiftsPage } from './ShiftsPage';
   - Low/out of stock panel: from `v_stock_overview` where stock_status in ('low','out') and is_active,
     one-tap Restock link (`/stock/restock?product=<id>`); refresh on `useRealtimeEvent(DATA_CHANGED_EVENT)`.
   - Cash-up variances: `from('shifts').select('id, opened_at, closed_at, expected_cash, counted_cash,
-    variance, notes, opened_by').not('closed_at','is',null).order('opened_at',{ascending:false}).limit(20)`
-    + cashier names.
+variance, notes, opened_by').not('closed_at','is',null).order('opened_at',{ascending:false}).limit(20)`
+    - cashier names.
   - Staff performance: sales per cashier (count + revenue) for the range — can aggregate from
     `v_product_performance`? No cashier there; query `sales` (`cashier_id, total, status, sold_at,
-    cashier:cashier_id(full_name)`) filtered by range; voids by user (`status='voided'` group by
+cashier:cashier_id(full_name)`) filtered by range; voids by user (`status='voided'` group by
     `voided_by`) — fetch `sales` with `status, total, voided_by, voided:voided_by(full_name)`.
   - Refresh button (`pull-to-refresh` optional; button required). CSV export of selected range: sales
     summary (daily), sales-by-method, product performance — build CSV client-side from already fetched
@@ -797,11 +945,13 @@ export { ShiftsPage } from './ShiftsPage';
 - Phone-first layout (cards stack, charts responsive width/height, big numerals).
 
 ### T10 `src/features/alerts/**` + `src/sw.ts`
+
 ```ts
 // src/features/alerts/index.ts
 export { AlertsPage } from './AlertsPage';
 export { useUnacknowledgedAlertCount } from './useUnacknowledgedAlertCount'; // number; 0 for cashier/offline
 ```
+
 - AlertsPage (manager/owner): list alerts from `alerts` table order created_at desc limit 100, with
   product names from Dexie `useProducts()` (or join `products(name, unit)`), filter Unacknowledged
   default / All; each row: product, "Low: 4 left (reorder at 12)" / "Out of stock", time, Acknowledge
@@ -817,7 +967,7 @@ export { useUnacknowledgedAlertCount } from './useUnacknowledgedAlertCount'; // 
     navigator.standalone) with an instructions card ("Add to Home Screen first"); handle missing VAPID
     key (`env.hasVapidKey` false → explain setup needed, disable button);
   - Register with `navigator.serviceWorker.ready`, `registration.pushManager.subscribe({ userVisibleOnly:
-    true, applicationServerKey: urlBase64ToUint8Array(env.vapidPublicKey) })`, then upsert into
+true, applicationServerKey: urlBase64ToUint8Array(env.vapidPublicKey) })`, then upsert into
     `push_subscriptions` with `{ user_id, endpoint, p256dh: key, auth_key: auth, user_agent }` — columns
     from PROMPT §5.3 (`endpoint, p256dh, auth_key, user_agent` + user_id).
   - Toggle "Notify me about low stock" updates `profiles.notify_low_stock` (own row) online.
@@ -828,6 +978,7 @@ export { useUnacknowledgedAlertCount } from './useUnacknowledgedAlertCount'; // 
   (tsconfig.sw.json includes only src/sw.ts — do not import browser-only code).
 
 ### T11 `src/features/staff/**` + `src/features/settings/**`
+
 ```ts
 // src/features/staff/index.ts
 export { StaffPage } from './StaffPage';
@@ -836,6 +987,7 @@ export { SettingsPage } from './SettingsPage';
 export { SyncIssuesPage } from './SyncIssuesPage';
 export { AuditLogPage } from './AuditLogPage';
 ```
+
 - StaffPage (owner): list profiles (`from('profiles').select('*').order('full_name')`), name, email,
   phone, role, active; create staff form (full_name, email, phone, role select, temporary password
   ≥ 8) → `supabase.functions.invoke('create-staff', { body })` with friendly errors (already exists

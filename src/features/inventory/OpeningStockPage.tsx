@@ -13,11 +13,7 @@ import { supabase } from '@/lib/supabase';
 import { formatKES } from '@/lib/money';
 import { friendlyError } from '@/lib/errors';
 import { db } from '@/db/dexie';
-import {
-  OPENING_CSV_TEMPLATE,
-  parseOpeningCsv,
-  type ParsedOpeningRow,
-} from './openingCsv';
+import { OPENING_CSV_TEMPLATE, parseOpeningCsv, type ParsedOpeningRow } from './openingCsv';
 import type { ProductRow } from '@/types/db';
 
 export function OpeningStockPage(): JSX.Element {
@@ -250,7 +246,10 @@ Tusker Lager 500ml,Beer,300,210,48,12,,piece,"
             </thead>
             <tbody>
               {parsed.map((row, i) => (
-                <tr key={i} className={`border-b border-white/10 ${row.valid ? '' : 'bg-danger/5'}`}>
+                <tr
+                  key={i}
+                  className={`border-b border-white/10 ${row.valid ? '' : 'bg-danger/5'}`}
+                >
                   <td className="py-2 text-xs text-muted">{i + 1}</td>
                   <td className="py-2 text-sm">{row.name || '—'}</td>
                   <td className="py-2 text-sm text-muted">{row.category || 'Uncategorised'}</td>
@@ -260,8 +259,12 @@ Tusker Lager 500ml,Beer,300,210,48,12,,piece,"
                   <td className="py-2 text-right num text-sm">
                     {row.costCents != null ? formatKES(row.costCents) : row.cost || '—'}
                   </td>
-                  <td className="py-2 text-right num text-sm">{row.openingQty ?? row.opening_qty}</td>
-                  <td className="py-2 text-right num text-sm">{row.thresholdQty ?? row.threshold}</td>
+                  <td className="py-2 text-right num text-sm">
+                    {row.openingQty ?? row.opening_qty}
+                  </td>
+                  <td className="py-2 text-right num text-sm">
+                    {row.thresholdQty ?? row.threshold}
+                  </td>
                   <td className="py-2">
                     <Badge color={row.valid ? 'green' : 'red'} size="sm">
                       {row.valid ? 'OK' : row.errors.join('; ')}

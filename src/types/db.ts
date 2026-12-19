@@ -411,10 +411,7 @@ export type TableName =
   | 'push_subscriptions';
 
 export type ViewName =
-  | 'v_stock_overview'
-  | 'v_daily_sales'
-  | 'v_sales_by_method'
-  | 'v_product_performance';
+  'v_stock_overview' | 'v_daily_sales' | 'v_sales_by_method' | 'v_product_performance';
 
 export type RpcName =
   | 'create_sale'

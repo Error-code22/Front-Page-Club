@@ -68,13 +68,18 @@ export default defineConfig(({ mode }) => {
             const path = id.replace(/\\/g, '/');
             if (!path.includes('node_modules')) return undefined;
             if (
-              /\/node_modules\/(react|react-dom|react-router|react-router-dom|scheduler)\//.test(path) ||
+              /\/node_modules\/(react|react-dom|react-router|react-router-dom|scheduler)\//.test(
+                path,
+              ) ||
               path.includes('/node_modules/@remix-run/router/')
             ) {
               return 'vendor-react';
             }
             if (path.includes('/node_modules/@supabase/')) return 'vendor-supabase';
-            if (path.includes('/node_modules/dexie/') || path.includes('/node_modules/dexie-react-hooks/')) {
+            if (
+              path.includes('/node_modules/dexie/') ||
+              path.includes('/node_modules/dexie-react-hooks/')
+            ) {
               return 'vendor-dexie';
             }
             if (path.includes('/node_modules/zod/')) return 'vendor-zod';

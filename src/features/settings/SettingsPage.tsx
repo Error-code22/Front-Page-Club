@@ -9,7 +9,17 @@
  */
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { Cloud, Download, Info, Link as LinkIcon, RefreshCw, Save, ShieldAlert, Smartphone, Wifi } from 'lucide-react';
+import {
+  Cloud,
+  Download,
+  Info,
+  Link as LinkIcon,
+  RefreshCw,
+  Save,
+  ShieldAlert,
+  Smartphone,
+  Wifi,
+} from 'lucide-react';
 import { Badge, Button, Modal, PageHeader, useToast } from '@/components';
 import { useAuth } from '@/auth';
 import { setDevicePreference } from '@/lib/preferences';
@@ -54,10 +64,15 @@ export function SettingsPage(): JSX.Element {
     }
     setClubError(null);
     const rowsToWrite: Array<{ key: string; value: JsonValue }> = [];
-    if (values.clubName !== undefined) rowsToWrite.push({ key: SETTING_KEYS.clubName, value: values.clubName });
-    if (values.receiptFooter !== undefined) rowsToWrite.push({ key: SETTING_KEYS.receiptFooter, value: values.receiptFooter });
+    if (values.clubName !== undefined)
+      rowsToWrite.push({ key: SETTING_KEYS.clubName, value: values.clubName });
+    if (values.receiptFooter !== undefined)
+      rowsToWrite.push({ key: SETTING_KEYS.receiptFooter, value: values.receiptFooter });
     if (values.defaultLowStockThreshold !== undefined) {
-      rowsToWrite.push({ key: SETTING_KEYS.defaultLowStockThreshold, value: values.defaultLowStockThreshold });
+      rowsToWrite.push({
+        key: SETTING_KEYS.defaultLowStockThreshold,
+        value: values.defaultLowStockThreshold,
+      });
     }
     if (values.requireOpenShift !== undefined) {
       rowsToWrite.push({ key: SETTING_KEYS.requireOpenShift, value: values.requireOpenShift });
@@ -75,7 +90,11 @@ export function SettingsPage(): JSX.Element {
       );
       if (err) {
         setClubError(friendlyError(err, role));
-        setSaving((prev) => { const next = { ...prev }; delete next.club; return next; });
+        setSaving((prev) => {
+          const next = { ...prev };
+          delete next.club;
+          return next;
+        });
         return;
       }
       for (const row of rowsToWrite) {
@@ -85,11 +104,18 @@ export function SettingsPage(): JSX.Element {
     } catch (thrown) {
       setClubError(friendlyError(thrown, role));
     } finally {
-      setSaving((prev) => { const next = { ...prev }; delete next.club; return next; });
+      setSaving((prev) => {
+        const next = { ...prev };
+        delete next.club;
+        return next;
+      });
     }
   };
 
-  const handleDevicePreference = async (key: 'receiptPaperWidth' | 'soundEnabled' | 'theme', value: unknown) => {
+  const handleDevicePreference = async (
+    key: 'receiptPaperWidth' | 'soundEnabled' | 'theme',
+    value: unknown,
+  ) => {
     try {
       await setDevicePreference(key, value as DevicePreferences[typeof key]);
       show('Device setting saved.', 'success');
@@ -122,7 +148,12 @@ export function SettingsPage(): JSX.Element {
     setExporting(true);
     try {
       const count = await exportUnsyncedSales();
-      show(count === 0 ? 'Nothing unsynced to export.' : `Exported ${count} unsynced sale${count === 1 ? '' : 's'}.`, 'success');
+      show(
+        count === 0
+          ? 'Nothing unsynced to export.'
+          : `Exported ${count} unsynced sale${count === 1 ? '' : 's'}.`,
+        'success',
+      );
     } catch (thrown) {
       show(friendlyError(thrown, role), 'error');
     } finally {
@@ -219,15 +250,25 @@ export function SettingsPage(): JSX.Element {
           onDeviceIdChange={handleDeviceIdChange}
         />
       )}
-      {activeSection === 'about' && (
-        <AboutSection key="about-section" />
-      )}
+      {activeSection === 'about' && <AboutSection key="about-section" />}
 
-      <Modal open={confirmDeviceIdOpen} onClose={() => setConfirmDeviceIdOpen(false)} title="Change device ID" size="sm">
-        <p className="text-sm text-muted mb-4">Renaming the device ID changes local receipt references (e.g. TAB-7K2F-000123). Existing unsynced sales keep their old reference.</p>
+      <Modal
+        open={confirmDeviceIdOpen}
+        onClose={() => setConfirmDeviceIdOpen(false)}
+        title="Change device ID"
+        size="sm"
+      >
+        <p className="text-sm text-muted mb-4">
+          Renaming the device ID changes local receipt references (e.g. TAB-7K2F-000123). Existing
+          unsynced sales keep their old reference.
+        </p>
         <div className="flex gap-2">
-          <Button variant="secondary" onClick={() => setConfirmDeviceIdOpen(false)}>Cancel</Button>
-          <Button onClick={confirmDeviceId} disabled={!pendingDeviceId}>Rename</Button>
+          <Button variant="secondary" onClick={() => setConfirmDeviceIdOpen(false)}>
+            Cancel
+          </Button>
+          <Button onClick={confirmDeviceId} disabled={!pendingDeviceId}>
+            Rename
+          </Button>
         </div>
       </Modal>
     </div>
@@ -321,8 +362,8 @@ function ClubSection({
           <h3 className="text-sm font-semibold text-fg">Club settings (owner only)</h3>
         </div>
         <p className="text-sm text-muted">
-          You're not the owner, so club settings are read-only. Ask the owner to update the club name,
-          receipt footer, low-stock threshold, require-open-shift or auto-lock minutes.
+          You're not the owner, so club settings are read-only. Ask the owner to update the club
+          name, receipt footer, low-stock threshold, require-open-shift or auto-lock minutes.
         </p>
       </section>
     );
@@ -339,7 +380,9 @@ function ClubSection({
       </p>
       <form onSubmit={handleSubmit} noValidate className="space-y-4 sm:space-y-5">
         <div className="space-y-2">
-          <label htmlFor="club-club-name" className="text-sm font-medium text-fg">Club name</label>
+          <label htmlFor="club-club-name" className="text-sm font-medium text-fg">
+            Club name
+          </label>
           <input
             id="club-club-name"
             value={formValues.clubName}
@@ -350,7 +393,9 @@ function ClubSection({
           />
         </div>
         <div className="space-y-2">
-          <label htmlFor="club-receipt-footer" className="text-sm font-medium text-fg">Receipt footer</label>
+          <label htmlFor="club-receipt-footer" className="text-sm font-medium text-fg">
+            Receipt footer
+          </label>
           <input
             id="club-receipt-footer"
             value={formValues.receiptFooter}
@@ -361,18 +406,27 @@ function ClubSection({
           />
         </div>
         <div className="space-y-2">
-          <label htmlFor="club-low-stock" className="text-sm font-medium text-fg">Default low-stock threshold</label>
+          <label htmlFor="club-low-stock" className="text-sm font-medium text-fg">
+            Default low-stock threshold
+          </label>
           <input
             id="club-low-stock"
             type="number"
             inputMode="numeric"
             value={String(formValues.defaultLowStockThreshold ?? '')}
-            onChange={(e) => handleChange('defaultLowStockThreshold', e.target.value === '' ? undefined : Number(e.target.value))}
+            onChange={(e) =>
+              handleChange(
+                'defaultLowStockThreshold',
+                e.target.value === '' ? undefined : Number(e.target.value),
+              )
+            }
             disabled={saving}
             className="min-h-tap w-full rounded-xl border border-border bg-surface-2 px-4 text-base text-fg focus:border-brand focus:outline-none disabled:opacity-60"
             placeholder="5"
           />
-          <p className="text-[11px] text-muted">Products at or below this level show as "low stock".</p>
+          <p className="text-[11px] text-muted">
+            Products at or below this level show as "low stock".
+          </p>
         </div>
         <div className="space-y-2">
           <label className="flex items-center gap-2 cursor-pointer select-none">
@@ -385,21 +439,32 @@ function ClubSection({
             />
             <span className="text-sm text-fg">Require open shift before selling</span>
           </label>
-          <p className="text-[11px] text-muted">When on, the till won't open a sale until a shift is opened.</p>
+          <p className="text-[11px] text-muted">
+            When on, the till won't open a sale until a shift is opened.
+          </p>
         </div>
         <div className="space-y-2">
-          <label htmlFor="club-auto-lock" className="text-sm font-medium text-fg">Auto-lock minutes</label>
+          <label htmlFor="club-auto-lock" className="text-sm font-medium text-fg">
+            Auto-lock minutes
+          </label>
           <input
             id="club-auto-lock"
             type="number"
             inputMode="numeric"
             value={String(formValues.autoLockMinutes ?? '')}
-            onChange={(e) => handleChange('autoLockMinutes', e.target.value === '' ? undefined : Number(e.target.value))}
+            onChange={(e) =>
+              handleChange(
+                'autoLockMinutes',
+                e.target.value === '' ? undefined : Number(e.target.value),
+              )
+            }
             disabled={saving}
             className="min-h-tap w-full rounded-xl border border-border bg-surface-2 px-4 text-base text-fg focus:border-brand focus:outline-none disabled:opacity-60"
             placeholder="0"
           />
-          <p className="text-[11px] text-muted">0 = off. After N idle minutes the till re-prompts for the password.</p>
+          <p className="text-[11px] text-muted">
+            0 = off. After N idle minutes the till re-prompts for the password.
+          </p>
         </div>
         {error && (
           <div className="rounded-lg border border-danger/20 bg-danger/10 p-3 text-danger text-sm">
@@ -407,14 +472,24 @@ function ClubSection({
           </div>
         )}
         <div className="pt-3 flex gap-2">
-          <Button type="submit" disabled={saving || !dirty} loading={saving} leftIcon={<Save className="h-4 w-4" aria-hidden="true" />}>
+          <Button
+            type="submit"
+            disabled={saving || !dirty}
+            loading={saving}
+            leftIcon={<Save className="h-4 w-4" aria-hidden="true" />}
+          >
             Save club settings
           </Button>
-          <Button type="button" variant="secondary" onClick={() => {
-            setFormValues(settingsToForm(settings));
-            setDirty(false);
-            onErrorChange(null);
-          }} disabled={saving || !dirty}>
+          <Button
+            type="button"
+            variant="secondary"
+            onClick={() => {
+              setFormValues(settingsToForm(settings));
+              setDirty(false);
+              onErrorChange(null);
+            }}
+            disabled={saving || !dirty}
+          >
             Discard
           </Button>
         </div>
@@ -466,7 +541,9 @@ function DeviceSection({
 
       <div className="space-y-5">
         <div className="space-y-2">
-          <label htmlFor="device-id" className="text-sm font-medium text-fg">Device ID</label>
+          <label htmlFor="device-id" className="text-sm font-medium text-fg">
+            Device ID
+          </label>
           <div className="flex gap-2">
             <input
               id="device-id"
@@ -484,7 +561,9 @@ function DeviceSection({
               Rename
             </Button>
           </div>
-          <p className="text-[11px] text-muted">Appears on offline receipts (e.g. TAB-7K2F-000123).</p>
+          <p className="text-[11px] text-muted">
+            Appears on offline receipts (e.g. TAB-7K2F-000123).
+          </p>
         </div>
 
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
@@ -625,39 +704,51 @@ function AboutSection(): JSX.Element {
           <div className="rounded-xl border border-border bg-surface-2 p-4">
             <span className="text-[11px] text-muted block">App</span>
             <div className="text-lg font-bold text-fg">{env.appName}</div>
-            <p className="mt-1 text-xs text-muted">Front Page Club — offline-first point of sale.</p>
+            <p className="mt-1 text-xs text-muted">
+              Front Page Club — offline-first point of sale.
+            </p>
           </div>
           <div className="rounded-xl border border-border bg-surface-2 p-4">
             <span className="text-[11px] text-muted block">Version</span>
             <div className="text-lg font-bold text-fg">{env.appVersion}</div>
-            <p className="mt-1 text-xs text-muted">{env.buildTime ? `Built ${env.buildTime}` : 'Build time not available'}</p>
+            <p className="mt-1 text-xs text-muted">
+              {env.buildTime ? `Built ${env.buildTime}` : 'Build time not available'}
+            </p>
           </div>
         </div>
         <div className="rounded-xl border border-border bg-surface-2 p-4">
           <span className="text-[11px] text-muted block">Environment</span>
           <div className="text-sm text-fg mb-2">
             <div className="flex items-center gap-2">
-              <span className={`w-2 h-2 rounded-full ${env.isSupabaseConfigured ? 'bg-success' : 'bg-danger'}`} />
+              <span
+                className={`w-2 h-2 rounded-full ${env.isSupabaseConfigured ? 'bg-success' : 'bg-danger'}`}
+              />
               Supabase configured
             </div>
             <div className="flex items-center gap-2">
-              <span className={`w-2 h-2 rounded-full ${env.hasVapidKey ? 'bg-success' : 'bg-danger'}`} />
+              <span
+                className={`w-2 h-2 rounded-full ${env.hasVapidKey ? 'bg-success' : 'bg-danger'}`}
+              />
               VAPID key (push notifications)
             </div>
           </div>
           {!env.isSupabaseConfigured && (
-            <p className="text-xs text-danger">Set VITE_SUPABASE_URL and VITE_SUPABASE_ANON_KEY to connect to your club database.</p>
+            <p className="text-xs text-danger">
+              Set VITE_SUPABASE_URL and VITE_SUPABASE_ANON_KEY to connect to your club database.
+            </p>
           )}
           {!env.hasVapidKey && (
-            <p className="text-xs text-muted">Set VITE_VAPID_PUBLIC_KEY to enable push notifications for low-stock alerts.</p>
+            <p className="text-xs text-muted">
+              Set VITE_VAPID_PUBLIC_KEY to enable push notifications for low-stock alerts.
+            </p>
           )}
         </div>
         <div className="rounded-xl border border-border bg-surface-2 p-4">
           <span className="text-[11px] text-muted block">How it works</span>
           <p className="text-sm text-muted">
             Front Page Club is offline-first: sales, shifts, customers and tab payments are saved on
-            this device and sync to the server when you're back online. Your till never stops because
-            the internet is down.
+            this device and sync to the server when you're back online. Your till never stops
+            because the internet is down.
           </p>
         </div>
         <div className="pt-3">

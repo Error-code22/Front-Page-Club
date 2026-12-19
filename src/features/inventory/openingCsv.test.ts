@@ -1,9 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import {
-  OPENING_CSV_TEMPLATE,
-  parseOpeningCsv,
-  splitCsvLine,
-} from './openingCsv';
+import { OPENING_CSV_TEMPLATE, parseOpeningCsv, splitCsvLine } from './openingCsv';
 
 describe('splitCsvLine', () => {
   it('splits plain and quoted fields', () => {

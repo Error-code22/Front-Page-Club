@@ -48,9 +48,7 @@ interface ProductRow {
 }
 
 type ParsedRequest =
-  | { kind: 'webhook'; alertId: string }
-  | { kind: 'sweep' }
-  | { kind: 'invalid'; message: string };
+  { kind: 'webhook'; alertId: string } | { kind: 'sweep' } | { kind: 'invalid'; message: string };
 
 function asRecord(value: unknown): Record<string, unknown> | null {
   if (typeof value !== 'object' || value === null || Array.isArray(value)) return null;
@@ -145,11 +143,7 @@ async function markProcessed(admin: SupabaseClient, alertId: string): Promise<vo
 /** Returns true when this run marked the alert processed. */
 async function processAlert(admin: SupabaseClient, alertId: string): Promise<boolean> {
   try {
-    const { data, error } = await admin
-      .from('alerts')
-      .select('*')
-      .eq('id', alertId)
-      .maybeSingle();
+    const { data, error } = await admin.from('alerts').select('*').eq('id', alertId).maybeSingle();
     if (error) throw error;
 
     const alert = data as AlertRow | null;
@@ -184,7 +178,12 @@ async function processAlert(admin: SupabaseClient, alertId: string): Promise<boo
       const config = channelConfig();
       results.push(
         await runChannel(() =>
-          sendPush(admin, alert.id, content, recipients.map((recipient) => recipient.id))
+          sendPush(
+            admin,
+            alert.id,
+            content,
+            recipients.map((recipient) => recipient.id),
+          ),
         ),
         await runChannel(() => sendEmail(alert.id, recipients, message)),
         await runChannel(() => sendSms(alert.id, recipients, message)),

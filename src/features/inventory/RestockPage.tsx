@@ -40,10 +40,7 @@ export function RestockPage(): JSX.Element {
   const [lastResult, setLastResult] = useState<ResultLine[]>([]);
   const [bulkErrors, setBulkErrors] = useState<string[]>([]);
 
-  const activeProducts = useMemo(
-    () => (products ?? []).filter((p) => p.is_active),
-    [products],
-  );
+  const activeProducts = useMemo(() => (products ?? []).filter((p) => p.is_active), [products]);
 
   const filtered = useMemo(() => {
     const term = search.toLowerCase();
@@ -210,7 +207,9 @@ export function RestockPage(): JSX.Element {
                     }`}
                   >
                     <span className="text-sm text-fg truncate max-w-[200px]">{p.name}</span>
-                    <span className="text-xs text-muted">{formatKES(Math.round(p.price * 100))}</span>
+                    <span className="text-xs text-muted">
+                      {formatKES(Math.round(p.price * 100))}
+                    </span>
                   </button>
                 ))}
               </div>

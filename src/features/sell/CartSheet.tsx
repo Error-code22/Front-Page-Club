@@ -8,7 +8,14 @@ import { Sheet } from '@/components';
 import { Button, useToast } from '@/components';
 import { useAuth } from '@/auth';
 import { useOpenShift, useAvailableStock } from '@/db/hooks';
-import { useCartStore, setQuantity, removeLine, setCustomer, setDiscount, setPayments } from './cartStore';
+import {
+  useCartStore,
+  setQuantity,
+  removeLine,
+  setCustomer,
+  setDiscount,
+  setPayments,
+} from './cartStore';
 import { enqueueAddCustomer } from '@/sync';
 import { CartLineItem } from './CartLineItem';
 import { QuantityPadSheet } from './QuantityPadSheet';
@@ -47,7 +54,7 @@ export function CartSheet({ open, onClose, onCharge }: CartSheetProps): JSX.Elem
     if (!validCharge) return;
     const input: CreateSaleInput = {
       lines: cart.lines,
-      discountCents: (role === 'owner' || role === 'manager') ? cart.discountCents : 0,
+      discountCents: role === 'owner' || role === 'manager' ? cart.discountCents : 0,
       payments: cart.payments.map((p) => ({
         method: p.method,
         amountCents: p.amountCents,
@@ -135,8 +142,12 @@ export function CartSheet({ open, onClose, onCharge }: CartSheetProps): JSX.Elem
           <div className="flex items-center justify-between text-sm">
             <span className="text-muted">Customer</span>
             <div className="flex items-center gap-2">
-              <span className="font-semibold text-fg truncate max-w-[200px]">{cart.customerName}</span>
-              <Button variant="ghost" size="sm" onClick={() => setCustomer(null, null)}>Change</Button>
+              <span className="font-semibold text-fg truncate max-w-[200px]">
+                {cart.customerName}
+              </span>
+              <Button variant="ghost" size="sm" onClick={() => setCustomer(null, null)}>
+                Change
+              </Button>
             </div>
           </div>
         )}
@@ -157,7 +168,9 @@ export function CartSheet({ open, onClose, onCharge }: CartSheetProps): JSX.Elem
               onChange={(e) => setNewCustomerPhone(e.target.value)}
               className="min-h-tap pl-3 pr-3 py-2 rounded-xl border border-border bg-surface-2 text-fg text-sm focus:border-brand focus:outline-none"
             />
-            <Button className="col-span-2" onClick={handleAddCustomer}>Add customer</Button>
+            <Button className="col-span-2" onClick={handleAddCustomer}>
+              Add customer
+            </Button>
           </div>
         )}
 

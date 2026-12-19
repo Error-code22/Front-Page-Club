@@ -5,11 +5,7 @@ export interface NumberPadOptions {
   maxLength?: number; // max characters in the value string (default 12)
 }
 
-export function applyNumberPadKey(
-  value: string,
-  key: string,
-  opts: NumberPadOptions = {},
-): string {
+export function applyNumberPadKey(value: string, key: string, opts: NumberPadOptions = {}): string {
   const allowDecimal = opts.allowDecimal ?? true;
   const maxLength = opts.maxLength ?? 12;
 

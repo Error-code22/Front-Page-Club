@@ -7,7 +7,12 @@ export interface BadgeProps {
   className?: string;
 }
 
-export function Badge({ children, color = 'gray', size = 'sm', className }: BadgeProps): JSX.Element {
+export function Badge({
+  children,
+  color = 'gray',
+  size = 'sm',
+  className,
+}: BadgeProps): JSX.Element {
   const colors: Record<string, string> = {
     gray: 'bg-surface-3 text-fg',
     green: 'bg-success/20 text-success-600 dark:text-success-400',
@@ -22,7 +27,14 @@ export function Badge({ children, color = 'gray', size = 'sm', className }: Badg
     md: 'text-sm px-3 py-1 leading-none',
   };
   return (
-    <span className={cn('inline-flex items-center rounded-full font-semibold', colors[color], sizes[size], className)}>
+    <span
+      className={cn(
+        'inline-flex items-center rounded-full font-semibold',
+        colors[color],
+        sizes[size],
+        className,
+      )}
+    >
       {children}
     </span>
   );

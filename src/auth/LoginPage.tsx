@@ -81,8 +81,8 @@ export function LoginPage(): ReactElement {
           >
             <AlertTriangle className="mt-0.5 h-5 w-5 shrink-0 text-warning" aria-hidden="true" />
             <p>
-              Supabase is not configured yet. Copy <code>.env.example</code> to{' '}
-              <code>.env</code>, add your project URL and anon key, then restart the dev server.
+              Supabase is not configured yet. Copy <code>.env.example</code> to <code>.env</code>,
+              add your project URL and anon key, then restart the dev server.
             </p>
           </div>
         )}
@@ -174,8 +174,7 @@ export function LoginPage(): ReactElement {
               role="status"
               className="rounded-xl border border-warning/40 bg-warning/10 p-3 text-xs text-fg"
             >
-              You&apos;re offline. Log in when you have internet — after that the app works
-              offline.
+              You&apos;re offline. Log in when you have internet — after that the app works offline.
             </p>
           )}
 

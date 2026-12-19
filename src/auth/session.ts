@@ -11,8 +11,7 @@ import type { CachedProfile } from '@/types/domain';
 import { fetchProfile } from './profile';
 
 export const AUTH_TIMEOUT_MS = 15_000;
-export const DEACTIVATED_NOTICE =
-  'Your account has been deactivated. Please contact the owner.';
+export const DEACTIVATED_NOTICE = 'Your account has been deactivated. Please contact the owner.';
 const SESSION_EXPIRED_MESSAGE = 'Could not start your session. Please try again.';
 
 export async function persistProfile(profile: CachedProfile): Promise<void> {
@@ -60,9 +59,7 @@ export async function performLocalSignOut(): Promise<void> {
 }
 
 export type SessionOutcome =
-  | { kind: 'signed_in'; profile: CachedProfile }
-  | { kind: 'signed_out' }
-  | { kind: 'deactivated' };
+  { kind: 'signed_in'; profile: CachedProfile } | { kind: 'signed_out' } | { kind: 'deactivated' };
 
 /**
  * Initial restore: Supabase session → fresh profile (online) or cached profile
@@ -128,9 +125,7 @@ export type RefreshOutcome =
  * Online profile refresh (window online / auth events): applies role changes
  * and deactivation immediately; keeps the current state on network errors.
  */
-export async function resolveProfileRefresh(
-  currentlySignedIn: boolean,
-): Promise<RefreshOutcome> {
+export async function resolveProfileRefresh(currentlySignedIn: boolean): Promise<RefreshOutcome> {
   if (!navigator.onLine) return { kind: 'noop' };
 
   let userId: string | null = null;

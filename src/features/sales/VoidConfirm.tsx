@@ -11,7 +11,12 @@ import { formatKES } from '@/lib/money';
 export interface VoidConfirmProps {
   open: boolean;
   onClose: () => void;
-  sale: { id: string; receiptNo: number | null; totalCents: number; cashierName: string | null } | null;
+  sale: {
+    id: string;
+    receiptNo: number | null;
+    totalCents: number;
+    cashierName: string | null;
+  } | null;
   onConfirm: (reason: string) => void | Promise<void>;
 }
 
@@ -50,7 +55,10 @@ export function VoidConfirm({ open, onClose, sale, onConfirm }: VoidConfirmProps
               <p className="mt-1 text-xs text-danger">Reason must be at least 3 characters.</p>
             )}
           </div>
-          <div className="mb-4 flex items-start gap-2 cursor-pointer select-none" onClick={() => setExplicit(!explicit)}>
+          <div
+            className="mb-4 flex items-start gap-2 cursor-pointer select-none"
+            onClick={() => setExplicit(!explicit)}
+          >
             <input
               type="checkbox"
               checked={explicit}
@@ -61,8 +69,16 @@ export function VoidConfirm({ open, onClose, sale, onConfirm }: VoidConfirmProps
             <label className="text-sm text-fg">I understand this cannot be undone.</label>
           </div>
           <div className="flex gap-2">
-            <Button variant="ghost" onClick={onClose}>Cancel</Button>
-            <Button variant="danger" onClick={handleConfirm} disabled={submitting || reason.length < 3 || !explicit} loading={submitting} fullWidth>
+            <Button variant="ghost" onClick={onClose}>
+              Cancel
+            </Button>
+            <Button
+              variant="danger"
+              onClick={handleConfirm}
+              disabled={submitting || reason.length < 3 || !explicit}
+              loading={submitting}
+              fullWidth
+            >
               Void sale
             </Button>
           </div>

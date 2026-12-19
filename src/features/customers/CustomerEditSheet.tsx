@@ -14,9 +14,13 @@ import type { CustomerRow } from '@/types/db';
 
 const editSchema = z.object({
   name: z.string().trim().min(1, 'Customer name is required.'),
-  phone: z.string().trim().optional().refine((v) => !v || /^\+?[\d\s\-()]{6,}$/.test(v), {
-    message: 'Enter a valid phone number.',
-  }),
+  phone: z
+    .string()
+    .trim()
+    .optional()
+    .refine((v) => !v || /^\+?[\d\s\-()]{6,}$/.test(v), {
+      message: 'Enter a valid phone number.',
+    }),
   notes: z.string().optional(),
 });
 
@@ -100,7 +104,9 @@ export function CustomerEditSheet({
           </div>
         )}
         <div className="space-y-1">
-          <label className="block text-xs text-muted">Customer name <span className="text-danger">*</span></label>
+          <label className="block text-xs text-muted">
+            Customer name <span className="text-danger">*</span>
+          </label>
           <input
             disabled={!canWrite}
             value={form.name}

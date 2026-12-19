@@ -27,6 +27,7 @@ Front Page Club is a complete offline-first POS system for a small club/bar in K
 ```
 
 **Key design decisions:**
+
 - **UI reads only from Dexie** — never waits on network; sub-300ms interactions
 - **Sales append-only** via `create_sale` RPC (client UUID, idempotent)
 - **Stock changes only via RPCs** (`add_stock_movement`, `stocktake_count`) — never direct `stock_levels` writes
@@ -38,44 +39,44 @@ Front Page Club is a complete offline-first POS system for a small club/bar in K
 
 ## 3. Feature Completion
 
-| Task | Feature | Status |
-|------|---------|--------|
-| T1–T4 | Foundation, UI kit, sync engine, auth, edge functions | ✅ Complete |
-| T5 | Sell (cart, payments, receipts) | ✅ Complete |
-| T6 | Inventory (list, forms, restock, spoilage, stocktake, opening CSV, movements) | ✅ Complete |
-| T7 | Customers & shifts (tabs, open/close, cash-up) | ✅ Complete |
-| T8 | Sales history (receipts, reprints, voids) | ✅ Complete |
-| T9 | Dashboard (cards, charts, low stock, variances, CSV export) | ✅ Complete |
-| T10 | Alerts + push notifications | ✅ Complete |
-| T11 | Staff + settings (club/device/about, sync issues, audit log) | ✅ Complete |
-| T12 | App shell (routes, nav, PWA prompts, lock screen, error boundary) | ✅ Complete |
-| Bonus | Product image upload to Supabase Storage | ✅ Complete |
-| T13 | QA report | ✅ Complete |
-| T14 | Documentation (SETUP, DEPLOY, USER_GUIDE, QA_CHECKLIST, FINAL_REPORT) | ✅ Complete |
+| Task  | Feature                                                                       | Status      |
+| ----- | ----------------------------------------------------------------------------- | ----------- |
+| T1–T4 | Foundation, UI kit, sync engine, auth, edge functions                         | ✅ Complete |
+| T5    | Sell (cart, payments, receipts)                                               | ✅ Complete |
+| T6    | Inventory (list, forms, restock, spoilage, stocktake, opening CSV, movements) | ✅ Complete |
+| T7    | Customers & shifts (tabs, open/close, cash-up)                                | ✅ Complete |
+| T8    | Sales history (receipts, reprints, voids)                                     | ✅ Complete |
+| T9    | Dashboard (cards, charts, low stock, variances, CSV export)                   | ✅ Complete |
+| T10   | Alerts + push notifications                                                   | ✅ Complete |
+| T11   | Staff + settings (club/device/about, sync issues, audit log)                  | ✅ Complete |
+| T12   | App shell (routes, nav, PWA prompts, lock screen, error boundary)             | ✅ Complete |
+| Bonus | Product image upload to Supabase Storage                                      | ✅ Complete |
+| T13   | QA report                                                                     | ✅ Complete |
+| T14   | Documentation (SETUP, DEPLOY, USER_GUIDE, QA_CHECKLIST, FINAL_REPORT)         | ✅ Complete |
 
 ---
 
 ## 4. Test Results
 
-| Suite | Tests | Pass | Fail |
-|-------|-------|------|------|
-| money | 12 | 12 | 0 |
-| cartStore | 11 | 11 | 0 |
-| receiptText | 6 | 6 | 0 |
-| openingCsv | 7 | 7 | 0 |
-| quantity | 2 | 2 | 0 |
-| customerHelpers | 9 | 9 | 0 |
-| shiftHelpers | 3 | 3 | 0 |
-| salesHelpers | 12 | 12 | 0 |
-| alertHelpers | 6 | 6 | 0 |
-| push | 18 | 18 | 0 |
-| RequireRole | 6 | 6 | 0 |
-| profile | 2 | 2 | 0 |
-| ConfirmDialog | 6 | 6 | 0 |
-| numberPadLogic | 7 | 7 | 0 |
-| outbox | 26 | 26 | 0 |
-| engine | 10 | 10 | 0 |
-| **Total** | **143** | **143** | **0** |
+| Suite           | Tests   | Pass    | Fail  |
+| --------------- | ------- | ------- | ----- |
+| money           | 12      | 12      | 0     |
+| cartStore       | 11      | 11      | 0     |
+| receiptText     | 6       | 6       | 0     |
+| openingCsv      | 7       | 7       | 0     |
+| quantity        | 2       | 2       | 0     |
+| customerHelpers | 9       | 9       | 0     |
+| shiftHelpers    | 3       | 3       | 0     |
+| salesHelpers    | 12      | 12      | 0     |
+| alertHelpers    | 6       | 6       | 0     |
+| push            | 18      | 18      | 0     |
+| RequireRole     | 6       | 6       | 0     |
+| profile         | 2       | 2       | 0     |
+| ConfirmDialog   | 6       | 6       | 0     |
+| numberPadLogic  | 7       | 7       | 0     |
+| outbox          | 26      | 26      | 0     |
+| engine          | 10      | 10      | 0     |
+| **Total**       | **143** | **143** | **0** |
 
 ---
 
@@ -92,6 +93,7 @@ Front Page Club is a complete offline-first POS system for a small club/bar in K
 See `docs/DEPLOY.md` for hosting options (Cloudflare Pages, Netlify, Vercel) and edge function setup.
 
 Required environment variables:
+
 - `VITE_SUPABASE_URL` — Supabase project URL
 - `VITE_SUPABASE_ANON_KEY` — Anon key (never service_role)
 - `VITE_VAPID_PUBLIC_KEY` — Optional, for push notifications
@@ -100,13 +102,13 @@ Required environment variables:
 
 ## 7. Known Limitations
 
-| Limitation | Details |
-|------------|---------|
-| Product images | Schema has `image_url` column; upload UI added; Supabase Storage bucket SQL in `supabase/storage.sql` (apply via dashboard SQL Editor) |
-| M-Pesa STK Push | Stub only (`supabase/functions/mpesa/README.md`) |
-| Multi-branch | Not in scope |
-| Loyalty points | Not in scope |
-| Hardware printers | Browser `window.print()` used; no ESC/POS/Bluetooth driver |
+| Limitation        | Details                                                                                                                                |
+| ----------------- | -------------------------------------------------------------------------------------------------------------------------------------- |
+| Product images    | Schema has `image_url` column; upload UI added; Supabase Storage bucket SQL in `supabase/storage.sql` (apply via dashboard SQL Editor) |
+| M-Pesa STK Push   | Stub only (`supabase/functions/mpesa/README.md`)                                                                                       |
+| Multi-branch      | Not in scope                                                                                                                           |
+| Loyalty points    | Not in scope                                                                                                                           |
+| Hardware printers | Browser `window.print()` used; no ESC/POS/Bluetooth driver                                                                             |
 
 ---
 

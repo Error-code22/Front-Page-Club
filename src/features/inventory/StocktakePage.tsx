@@ -79,10 +79,7 @@ export function StocktakePage(): JSX.Element {
     return lines.filter((c) => c.name.toLowerCase().includes(term));
   }, [lines, search]);
 
-  const changedLines = useMemo(
-    () => lines.filter((c) => c.counted !== c.systemQty),
-    [lines],
-  );
+  const changedLines = useMemo(() => lines.filter((c) => c.counted !== c.systemQty), [lines]);
   const hasChanges = changedLines.length > 0;
 
   const handleCountChange = (productId: string, value: string) => {
@@ -183,7 +180,8 @@ export function StocktakePage(): JSX.Element {
             ) : (
               filtered.map((c) => {
                 const raw = inputs[c.productId];
-                const invalid = raw !== undefined && raw.trim() !== '' && parseQuantity(raw) === null;
+                const invalid =
+                  raw !== undefined && raw.trim() !== '' && parseQuantity(raw) === null;
                 return (
                   <tr key={c.productId} className="border-b border-white/10">
                     <td className="py-3">{c.name}</td>

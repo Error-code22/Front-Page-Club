@@ -42,6 +42,7 @@ VITE_VAPID_PUBLIC_KEY=<from `npx web-push generate-vapid-keys`>
 Open the Supabase dashboard → **SQL Editor** → paste the full contents of `supabase/schema.sql` → **Run**.
 
 This creates:
+
 - Tables: `profiles`, `customers`, `shifts`, `sales`, `payments`, `sale_items`, `products`, `categories`, `product_costs`, `stock_levels`, `stock_movements`, `settings`, `alerts`, `audit_log`, `push_subscriptions`
 - RPCs: `add_stock_movement`, `stocktake_count`, `open_shift`, `close_shift`, `record_tab_payment`, `create_sale`, `void_sale`, `get_customer_balances`, `acknowledge_alert`
 - RLS policies and triggers for all tables
@@ -114,12 +115,12 @@ or when no recipient is reachable. A failed recipient lookup or a failed deliver
 
 ## 8. Environment Variables Reference
 
-| Variable | Required | Description |
-|----------|----------|-------------|
-| `VITE_SUPABASE_URL` | Yes | Supabase project URL |
-| `VITE_SUPABASE_ANON_KEY` | Yes | Anon key (JWT format) |
-| `VITE_APP_NAME` | No | Display name (default: "Front Page Club") |
-| `VITE_VAPID_PUBLIC_KEY` | No | VAPID public key for push notifications |
+| Variable                 | Required    | Description                                           |
+| ------------------------ | ----------- | ----------------------------------------------------- |
+| `VITE_SUPABASE_URL`      | Yes         | Supabase project URL                                  |
+| `VITE_SUPABASE_ANON_KEY` | Yes         | Anon key (JWT format)                                 |
+| `VITE_APP_NAME`          | No          | Display name (default: "Front Page Club")             |
+| `VITE_VAPID_PUBLIC_KEY`  | No          | VAPID public key for push notifications               |
 | `VITE_VAPID_PRIVATE_KEY` | Server only | Used by `notify-owners` edge function (not in client) |
 
 ---

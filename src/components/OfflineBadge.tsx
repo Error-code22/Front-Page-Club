@@ -39,7 +39,9 @@ export function OfflineBadge({ className }: { className?: string }): JSX.Element
     <span
       className={cn(
         'inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-semibold leading-none',
-        online ? 'border-success/40 bg-success/20 text-success' : 'border-danger/40 bg-danger/20 text-danger',
+        online
+          ? 'border-success/40 bg-success/20 text-success'
+          : 'border-danger/40 bg-danger/20 text-danger',
         className,
       )}
       role="status"

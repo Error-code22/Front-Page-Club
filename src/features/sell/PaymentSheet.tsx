@@ -5,7 +5,15 @@
 import { useCallback, useState } from 'react';
 import { Badge, Button, IconButton, NumberPad } from '@/components';
 import { Modal } from '@/components';
-import { formatKES, parseAmountToCents, remainderCents, paymentsTotalCents, changeDueCents, computeTotalCents, computeDiscountCents } from '@/lib/money';
+import {
+  formatKES,
+  parseAmountToCents,
+  remainderCents,
+  paymentsTotalCents,
+  changeDueCents,
+  computeTotalCents,
+  computeDiscountCents,
+} from '@/lib/money';
 import { enqueueAddCustomer } from '@/sync';
 import type { PaymentDraft } from '@/types/domain';
 import type { UserRole } from '@/types/db';
@@ -54,21 +62,33 @@ export function PaymentSheet({
   const payingByTab = payments.some((p) => p.method === 'tab');
   const missingTabCustomer = payingByTab && !customerId;
 
-  const setPaymentAmount = useCallback((index: number, cents: number) => {
-    const next = [...payments];
-    next[index] = { ...next[index], amountCents: cents };
-    onChangePayments(next);
-  }, [payments, onChangePayments]);
+  const setPaymentAmount = useCallback(
+    (index: number, cents: number) => {
+      const next = [...payments];
+      next[index] = { ...next[index], amountCents: cents };
+      onChangePayments(next);
+    },
+    [payments, onChangePayments],
+  );
 
-  const removePayment = useCallback((index: number) => {
-    const next = payments.filter((_p, i) => i !== index);
-    onChangePayments(next);
-  }, [payments, onChangePayments]);
+  const removePayment = useCallback(
+    (index: number) => {
+      const next = payments.filter((_p, i) => i !== index);
+      onChangePayments(next);
+    },
+    [payments, onChangePayments],
+  );
 
-  const addPayment = useCallback((method: PaymentDraft['method']) => {
-    const next = [...payments, { method, amountCents: 0, tenderedCents: null, reference: null, mpesaPhone: null }];
-    onChangePayments(next);
-  }, [payments, onChangePayments]);
+  const addPayment = useCallback(
+    (method: PaymentDraft['method']) => {
+      const next = [
+        ...payments,
+        { method, amountCents: 0, tenderedCents: null, reference: null, mpesaPhone: null },
+      ];
+      onChangePayments(next);
+    },
+    [payments, onChangePayments],
+  );
 
   const handleAddCustomer = async () => {
     const name = newCustomerName.trim();
@@ -83,15 +103,27 @@ export function PaymentSheet({
     }
   };
 
-  const valid = paymentsTotal === totalCents && payments.every((p) => p.amountCents > 0) && !missingTabCustomer;
+  const valid =
+    paymentsTotal === totalCents && payments.every((p) => p.amountCents > 0) && !missingTabCustomer;
 
   return (
     <section className="space-y-4">
       <h3 className="text-sm font-semibold text-fg">Payments</h3>
       <div className="grid gap-2">
         {payments.map((p, index) => (
-          <div key={index} className="flex items-center gap-2 border border-white/10 rounded-xl p-3">
-            <Badge color={methodBadgeColor(p.method)} size="sm">{p.method === 'tab' ? 'Tab' : p.method === 'mpesa' ? 'M-Pesa' : p.method === 'card' ? 'Card' : 'Cash'}</Badge>
+          <div
+            key={index}
+            className="flex items-center gap-2 border border-white/10 rounded-xl p-3"
+          >
+            <Badge color={methodBadgeColor(p.method)} size="sm">
+              {p.method === 'tab'
+                ? 'Tab'
+                : p.method === 'mpesa'
+                  ? 'M-Pesa'
+                  : p.method === 'card'
+                    ? 'Card'
+                    : 'Cash'}
+            </Badge>
             <div className="flex-1 min-w-0">
               <div className="text-xs text-muted">Amount</div>
               <button
@@ -108,19 +140,29 @@ export function PaymentSheet({
                 <div className="text-xs text-muted">Ref {p.reference}</div>
               )}
             </div>
-            <IconButton label="Remove" variant="ghost" size="sm" icon="✕" onClick={() => removePayment(index)} />
+            <IconButton
+              label="Remove"
+              variant="ghost"
+              size="sm"
+              icon="✕"
+              onClick={() => removePayment(index)}
+            />
           </div>
         ))}
         <div className="flex gap-2">
           {METHODS.map((m) => (
-            <Button key={m.id} variant="ghost" size="sm" onClick={() => addPayment(m.id)}>{m.label}</Button>
+            <Button key={m.id} variant="ghost" size="sm" onClick={() => addPayment(m.id)}>
+              {m.label}
+            </Button>
           ))}
         </div>
       </div>
 
       {missingTabCustomer && (
         <div className="flex flex-col gap-2 border border-amber/30 bg-amber/10 rounded-xl p-3">
-          <div className="text-sm text-amber-600 dark:text-amber-400 font-semibold">Tab sale needs a customer</div>
+          <div className="text-sm text-amber-600 dark:text-amber-400 font-semibold">
+            Tab sale needs a customer
+          </div>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
             <input
               type="text"
@@ -137,7 +179,9 @@ export function PaymentSheet({
               className="min-h-tap pl-3 pr-3 py-2 rounded-xl border border-border bg-surface-2 text-fg text-sm focus:border-brand focus:outline-none"
             />
           </div>
-          <Button onClick={handleAddCustomer} size="sm">Add customer</Button>
+          <Button onClick={handleAddCustomer} size="sm">
+            Add customer
+          </Button>
         </div>
       )}
 
@@ -145,7 +189,9 @@ export function PaymentSheet({
         <div className="flex items-center gap-2 text-sm">
           <span className="text-muted">Customer:</span>
           <span className="font-semibold text-fg truncate max-w-[200px]">{customerName}</span>
-          <Button variant="ghost" size="sm" onClick={() => onSetCustomer(null, null)}>Change</Button>
+          <Button variant="ghost" size="sm" onClick={() => onSetCustomer(null, null)}>
+            Change
+          </Button>
         </div>
       )}
 
@@ -181,22 +227,39 @@ export function PaymentSheet({
 
       <div className="border-t border-white/10 pt-3 flex items-baseline justify-between gap-3">
         <div className="space-y-1">
-          <div className="text-xs text-muted flex justify-between"><span>Subtotal</span><span className="text-fg">{formatKES(computeTotalCents(totalCents + computeDiscountCents(0, 0), 0))}</span></div>
+          <div className="text-xs text-muted flex justify-between">
+            <span>Subtotal</span>
+            <span className="text-fg">
+              {formatKES(computeTotalCents(totalCents + computeDiscountCents(0, 0), 0))}
+            </span>
+          </div>
           <span className="text-xs text-muted">Total</span>
         </div>
         <div className="text-right">
           <span className="num text-2xl font-bold text-fg">{formatKES(totalCents)}</span>
-          {cashTendered > 0 && <div className="text-xs text-success">{formatKES(change)} change</div>}
+          {cashTendered > 0 && (
+            <div className="text-xs text-success">{formatKES(change)} change</div>
+          )}
         </div>
       </div>
 
       <p className="text-xs text-muted">
-        {payments.length === 0 ? 'Add a payment method' : remainder > 0 ? `Remaining: ${formatKES(remainder)}` : 'Amount covered'}
+        {payments.length === 0
+          ? 'Add a payment method'
+          : remainder > 0
+            ? `Remaining: ${formatKES(remainder)}`
+            : 'Amount covered'}
       </p>
 
       {!valid && (
         <p className="text-xs text-danger">
-          {payments.length === 0 ? 'Add at least one payment.' : paymentsTotal !== totalCents ? 'Payments must equal the total.' : missingTabCustomer ? 'Select a customer for tab.' : 'Check the payment details.'}
+          {payments.length === 0
+            ? 'Add at least one payment.'
+            : paymentsTotal !== totalCents
+              ? 'Payments must equal the total.'
+              : missingTabCustomer
+                ? 'Select a customer for tab.'
+                : 'Check the payment details.'}
         </p>
       )}
 
@@ -213,12 +276,19 @@ export function PaymentSheet({
 
 function sumTendered(payments: PaymentDraft[]): number {
   let total = 0;
-  for (const p of payments) if (p.method === 'cash' && p.tenderedCents != null) total += p.tenderedCents;
+  for (const p of payments)
+    if (p.method === 'cash' && p.tenderedCents != null) total += p.tenderedCents;
   return total;
 }
 
 function methodBadgeColor(method: PaymentDraft['method']) {
-  return method === 'cash' ? 'green' : method === 'mpesa' ? 'amber' : method === 'card' ? 'blue' : 'purple';
+  return method === 'cash'
+    ? 'green'
+    : method === 'mpesa'
+      ? 'amber'
+      : method === 'card'
+        ? 'blue'
+        : 'purple';
 }
 
 function formatCentsPlainInput(cents: number): string {
@@ -241,8 +311,17 @@ function AmountModal({ amountCents, onClose, onChange }: AmountModalProps): JSX.
       <div className="flex flex-col gap-4">
         <NumberPad value={value} onChange={setValue} allowDecimal={false} maxLength={6} />
         <div className="flex justify-end gap-2">
-          <Button variant="secondary" onClick={onClose}>Cancel</Button>
-          <Button onClick={() => { onChange(parseAmountToCents(value) ?? 0); onClose(); }}>Set</Button>
+          <Button variant="secondary" onClick={onClose}>
+            Cancel
+          </Button>
+          <Button
+            onClick={() => {
+              onChange(parseAmountToCents(value) ?? 0);
+              onClose();
+            }}
+          >
+            Set
+          </Button>
         </div>
       </div>
     </Modal>

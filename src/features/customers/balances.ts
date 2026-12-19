@@ -41,10 +41,7 @@ export async function refreshCustomerBalances(): Promise<CustomerBalance[]> {
   if (!navigator.onLine) {
     throw new AppError("You're offline — this needs internet.", 'OFFLINE');
   }
-  const { data, error } = await withTimeout(
-    supabase.rpc('get_customer_balances'),
-    15_000,
-  );
+  const { data, error } = await withTimeout(supabase.rpc('get_customer_balances'), 15_000);
   if (error) throw error;
   const parsed = z.array(customerBalanceItemSchema).safeParse(data ?? []);
   if (!parsed.success) {

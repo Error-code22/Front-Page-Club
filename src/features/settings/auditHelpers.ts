@@ -45,7 +45,10 @@ export function auditDetailsSummary(details: Record<string, unknown> | null | un
   }
 
   // Fallback: show the first few key/value pairs briefly.
-  const first = keys.slice(0, 3).map((k) => `${k}=${String(d[k])}`).join(', ');
+  const first = keys
+    .slice(0, 3)
+    .map((k) => `${k}=${String(d[k])}`)
+    .join(', ');
   return first.length > 60 ? first.slice(0, 57) + '…' : first;
 }
 

@@ -50,8 +50,22 @@ describe('cartTotals (pure)', () => {
   it('computes totals, remainder and change', () => {
     const cart: CartState = {
       lines: [
-        { productId: 'p1', name: 'Tusker', unitPriceCents: 30000, quantity: 2, unit: 'piece', trackStock: true },
-        { productId: 'p2', name: 'Water', unitPriceCents: 5000, quantity: 1, unit: 'bottle', trackStock: false },
+        {
+          productId: 'p1',
+          name: 'Tusker',
+          unitPriceCents: 30000,
+          quantity: 2,
+          unit: 'piece',
+          trackStock: true,
+        },
+        {
+          productId: 'p2',
+          name: 'Water',
+          unitPriceCents: 5000,
+          quantity: 1,
+          unit: 'bottle',
+          trackStock: false,
+        },
       ],
       payments: [
         { method: 'cash', amountCents: 50000, tenderedCents: 100000 },
@@ -108,7 +122,16 @@ describe('store mutations', () => {
 
   it('setQuantity updates / removes lines', () => {
     addProduct(line({ productId: 'p1' }));
-    addProduct(line({ productId: 'p2', name: 'Water', unitPriceCents: 5000, quantity: 1, unit: 'bottle', trackStock: false }));
+    addProduct(
+      line({
+        productId: 'p2',
+        name: 'Water',
+        unitPriceCents: 5000,
+        quantity: 1,
+        unit: 'bottle',
+        trackStock: false,
+      }),
+    );
     setQuantity('p1', 4);
     expect(getCartSnapshot().cart.lines.find((l) => l.productId === 'p1')?.quantity).toBe(4);
     setQuantity('p2', 0);
@@ -117,7 +140,16 @@ describe('store mutations', () => {
 
   it('removeLine deletes a line', () => {
     addProduct(line({ productId: 'p1' }));
-    addProduct(line({ productId: 'p2', name: 'Water', unitPriceCents: 5000, quantity: 1, unit: 'bottle', trackStock: false }));
+    addProduct(
+      line({
+        productId: 'p2',
+        name: 'Water',
+        unitPriceCents: 5000,
+        quantity: 1,
+        unit: 'bottle',
+        trackStock: false,
+      }),
+    );
     removeLine('p1');
     expect(getCartSnapshot().cart.lines).toHaveLength(1);
     expect(getCartSnapshot().cart.lines[0]!.productId).toBe('p2');
@@ -165,7 +197,16 @@ describe('store mutations', () => {
     expect(getCartSnapshot().cart.lines).toHaveLength(0);
 
     // Second held cart
-    addProduct(line({ productId: 'p2', name: 'Water', unitPriceCents: 5000, quantity: 1, unit: 'bottle', trackStock: false }));
+    addProduct(
+      line({
+        productId: 'p2',
+        name: 'Water',
+        unitPriceCents: 5000,
+        quantity: 1,
+        unit: 'bottle',
+        trackStock: false,
+      }),
+    );
     const id2 = parkCart('Table 5');
     expect(getCartSnapshot().held).toHaveLength(2);
 

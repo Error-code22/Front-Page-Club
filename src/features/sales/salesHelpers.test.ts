@@ -28,11 +28,20 @@ const payload = (): CreateSalePayload => ({
 });
 
 const localSale = (overrides: Partial<LocalSale> = {}): LocalSale => ({
-    id: 'local-1',
+  id: 'local-1',
   localRef: 'TAB-0001',
   deviceId: 'TAB',
   payload: payload(),
-  lines: [{ productId: 'p1', name: 'Tusker', quantity: 2, unitPriceCents: 30000, unit: 'piece', trackStock: true }],
+  lines: [
+    {
+      productId: 'p1',
+      name: 'Tusker',
+      quantity: 2,
+      unitPriceCents: 30000,
+      unit: 'piece',
+      trackStock: true,
+    },
+  ],
   payments: [{ method: 'cash', amountCents: 65000, tenderedCents: 100000 }],
   localSubtotalCents: 65000,
   discountCents: 0,
@@ -92,12 +101,16 @@ describe('syncBadgeColor', () => {
 
 describe('localSaleToListItem', () => {
   it('uses server total when synced', () => {
-    const item = localSaleToListItem(localSale({ synced: true, serverTotalCents: 9999, localTotalCents: 100 }));
+    const item = localSaleToListItem(
+      localSale({ synced: true, serverTotalCents: 9999, localTotalCents: 100 }),
+    );
     expect(item.totalCents).toBe(9999);
     expect(item.badge).toBe('Synced');
   });
   it('falls back to local total when not synced', () => {
-    const item = localSaleToListItem(localSale({ synced: false, serverTotalCents: null, localTotalCents: 5000 }));
+    const item = localSaleToListItem(
+      localSale({ synced: false, serverTotalCents: null, localTotalCents: 5000 }),
+    );
     expect(item.totalCents).toBe(5000);
     expect(item.badge).toBe('Waiting');
   });
@@ -151,9 +164,13 @@ describe('todaysLocalSales', () => {
 
 describe('computeSaleTotals', () => {
   const completed = (totalCents: number, discountCents = 0): SaleListItem =>
-    serverSaleToListItem(serverSale({ id: 'c-' + totalCents, total: totalCents / 100, discount: discountCents / 100 })) as unknown as SaleListItem;
+    serverSaleToListItem(
+      serverSale({ id: 'c-' + totalCents, total: totalCents / 100, discount: discountCents / 100 }),
+    ) as unknown as SaleListItem;
   const voided = (totalCents: number): SaleListItem =>
-    serverSaleToListItem(serverSale({ id: 'v-' + totalCents, status: 'voided', total: totalCents / 100 })) as unknown as SaleListItem;
+    serverSaleToListItem(
+      serverSale({ id: 'v-' + totalCents, status: 'voided', total: totalCents / 100 }),
+    ) as unknown as SaleListItem;
 
   it('sums completed revenue, count, discounts, and voided separately', () => {
     const totals = computeSaleTotals([completed(10000, 1000), completed(20000), voided(5000)]);

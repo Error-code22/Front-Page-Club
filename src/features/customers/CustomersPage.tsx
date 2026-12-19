@@ -51,9 +51,7 @@ export function CustomersPage(): JSX.Element {
   const loadBalances = useCallback(async () => {
     setBalanceError(null);
     try {
-      const rows = online
-        ? await refreshCustomerBalances()
-        : await readCustomerBalancesCache();
+      const rows = online ? await refreshCustomerBalances() : await readCustomerBalancesCache();
       setBalances(rows);
     } catch (err) {
       setBalanceError(friendlyError(err, role));
@@ -124,9 +122,7 @@ export function CustomersPage(): JSX.Element {
       <PageHeader
         title="Customers"
         subtitle={online ? undefined : 'Offline — showing cached customers and balances'}
-        actions={
-          <Button onClick={() => setOpenAdd(true)}>Add customer</Button>
-        }
+        actions={<Button onClick={() => setOpenAdd(true)}>Add customer</Button>}
       />
 
       {balanceError && (
@@ -149,9 +145,7 @@ export function CustomersPage(): JSX.Element {
           <EmptyState
             title="No customers"
             description="There are no customers yet. Add your first customer to start taking tabs."
-            action={
-              <Button onClick={() => setOpenAdd(true)}>Add customer</Button>
-            }
+            action={<Button onClick={() => setOpenAdd(true)}>Add customer</Button>}
           />
         ) : (
           <table className="w-full text-left border-collapse">
@@ -182,7 +176,9 @@ export function CustomersPage(): JSX.Element {
                     </td>
                     <td className="py-3 text-muted">{c.phone ?? '—'}</td>
                     <td className="py-3 text-right num">
-                      <span className={`font-semibold ${view.color === 'gray' ? 'text-muted' : `text-${view.color}-600 dark:text-${view.color}-400`}`}>
+                      <span
+                        className={`font-semibold ${view.color === 'gray' ? 'text-muted' : `text-${view.color}-600 dark:text-${view.color}-400`}`}
+                      >
                         {hasBalance ? formatKES(balanceCents) : '—'}
                       </span>
                       {balance && !online && (
@@ -190,10 +186,7 @@ export function CustomersPage(): JSX.Element {
                       )}
                     </td>
                     <td className="py-3">
-                      <Badge
-                        color={c.is_active ? 'green' : 'gray'}
-                        size="sm"
-                      >
+                      <Badge color={c.is_active ? 'green' : 'gray'} size="sm">
                         {c.is_active ? 'Active' : 'Inactive'}
                       </Badge>
                     </td>
@@ -209,7 +202,9 @@ export function CustomersPage(): JSX.Element {
       <Sheet open={openAdd} onClose={() => setOpenAdd(false)} title="Add customer">
         <form onSubmit={handleAddSubmit} className="space-y-4">
           <div className="space-y-1">
-            <label className="block text-xs text-muted">Customer name <span className="text-danger">*</span></label>
+            <label className="block text-xs text-muted">
+              Customer name <span className="text-danger">*</span>
+            </label>
             <input
               type="text"
               value={addName}

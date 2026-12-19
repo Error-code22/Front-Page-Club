@@ -9,7 +9,10 @@ import { NavIcon } from './NavIcon';
 import { LogoutButton } from './LogoutButton';
 
 const GROUPS: { title: string; paths: string[] }[] = [
-  { title: 'Operations', paths: ['/sales', '/stock', '/customers', '/shifts', '/alerts', '/dashboard'] },
+  {
+    title: 'Operations',
+    paths: ['/sales', '/stock', '/customers', '/shifts', '/alerts', '/dashboard'],
+  },
   { title: 'Administration', paths: ['/staff', '/audit'] },
   { title: 'App & device', paths: ['/settings', '/sync'] },
 ];
@@ -88,7 +91,9 @@ export function MorePage(): JSX.Element {
                             </span>
                           )}
                         </span>
-                        <span className="block truncate text-xs text-muted">{item.description}</span>
+                        <span className="block truncate text-xs text-muted">
+                          {item.description}
+                        </span>
                       </span>
                       <ChevronRight className="h-4 w-4 shrink-0 text-muted" aria-hidden="true" />
                     </Link>
@@ -114,9 +119,7 @@ export function MorePage(): JSX.Element {
 
       <div className="mt-6">
         <LogoutButton variant="secondary" fullWidth />
-        <p className="mt-3 text-center text-[11px] text-muted">
-          Front Page Club v{env.appVersion}
-        </p>
+        <p className="mt-3 text-center text-[11px] text-muted">Front Page Club v{env.appVersion}</p>
       </div>
     </div>
   );

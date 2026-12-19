@@ -20,8 +20,20 @@ import { useMetaValue } from '@/db/hooks';
 import { supabase } from '@/lib/supabase';
 import { friendlyError, withTimeout } from '@/lib/errors';
 import { formatCentsPlain, formatKES, toCents } from '@/lib/money';
-import { computeMismatchSummary, formatDifferenceCents, type MismatchSummary } from '@/lib/paymentMismatch';
-import { addDaysNairobi, formatDayLabel, formatTimeNairobi, nairobiRange, nowIso, timeAgo, todayNairobi } from '@/lib/time';
+import {
+  computeMismatchSummary,
+  formatDifferenceCents,
+  type MismatchSummary,
+} from '@/lib/paymentMismatch';
+import {
+  addDaysNairobi,
+  formatDayLabel,
+  formatTimeNairobi,
+  nairobiRange,
+  nowIso,
+  timeAgo,
+  todayNairobi,
+} from '@/lib/time';
 import {
   computeDailySummary,
   computeMethodSplit,
@@ -33,7 +45,13 @@ import {
   type VoidByUser,
 } from './dashboardHelpers';
 import { dailySalesRows, exportCsv, productPerformanceRows, salesByMethodRows } from './csvExport';
-import type { DailySalesRow, ProductPerformanceRow, SalesByMethodRow, ShiftRow, StockOverviewRow } from '@/types/db';
+import type {
+  DailySalesRow,
+  ProductPerformanceRow,
+  SalesByMethodRow,
+  ShiftRow,
+  StockOverviewRow,
+} from '@/types/db';
 
 type DatePreset = 'today' | 'yesterday' | '7d' | '30d' | 'custom';
 
@@ -64,11 +82,20 @@ const PRESETS: Array<[DatePreset, string]> = [
   ['custom', 'Custom'],
 ];
 
-const SHIFT_COLUMNS = 'id,opened_at,closed_at,expected_cash,counted_cash,variance,notes,opened_by,opened_by:opened_by(full_name)';
+const SHIFT_COLUMNS =
+  'id,opened_at,closed_at,expected_cash,counted_cash,variance,notes,opened_by,opened_by:opened_by(full_name)';
 
 const Charts = lazy(() => import('./DashboardCharts'));
 
-function StatCard({ title, value, sub }: { title: string; value: string; sub?: string }): JSX.Element {
+function StatCard({
+  title,
+  value,
+  sub,
+}: {
+  title: string;
+  value: string;
+  sub?: string;
+}): JSX.Element {
   return (
     <div className="rounded-2xl border border-border bg-surface p-4">
       <p className="text-xs text-muted">{title}</p>
@@ -81,7 +108,8 @@ function StatCard({ title, value, sub }: { title: string; value: string; sub?: s
 }
 
 function StaffTable({ rows }: { rows: readonly StaffPerf[] }): JSX.Element {
-  if (rows.length === 0) return <p className="text-sm text-muted">No completed sales in this range.</p>;
+  if (rows.length === 0)
+    return <p className="text-sm text-muted">No completed sales in this range.</p>;
   return (
     <table className="w-full text-left border-collapse">
       <thead>
@@ -105,7 +133,8 @@ function StaffTable({ rows }: { rows: readonly StaffPerf[] }): JSX.Element {
 }
 
 function VoidTable({ rows }: { rows: readonly VoidByUser[] }): JSX.Element {
-  if (rows.length === 0) return <p className="text-sm text-muted">No voided sales in this range.</p>;
+  if (rows.length === 0)
+    return <p className="text-sm text-muted">No voided sales in this range.</p>;
   return (
     <table className="w-full text-left border-collapse">
       <thead>
@@ -129,19 +158,69 @@ function VoidTable({ rows }: { rows: readonly VoidByUser[] }): JSX.Element {
 }
 
 /** Fetch one dashboard payload for a Nairobi day range. All views are server-side; RLS applies. */
-async function fetchDashboardData({ preset, from, to }: { preset: DatePreset; from: string; to: string }): Promise<DashboardPayload> {
+async function fetchDashboardData({
+  preset,
+  from,
+  to,
+}: {
+  preset: DatePreset;
+  from: string;
+  to: string;
+}): Promise<DashboardPayload> {
   const { fromIso, toIso } = nairobiRange(from, to);
 
   const [dailyRes, methodRes, productRes, stockRes, shiftsRes, salesRes] = await Promise.all([
-    withTimeout(supabase.from('v_daily_sales').select('*').gte('day', from).lte('day', to).order('day', { ascending: true }), 15_000),
-    withTimeout(supabase.from('v_sales_by_method').select('*').gte('day', from).lte('day', to).order('day', { ascending: true }), 15_000),
-    withTimeout(supabase.from('v_product_performance').select('*').gte('day', from).lte('day', to).order('revenue', { ascending: false }), 15_000),
-    withTimeout(supabase.from('v_stock_overview').select('*').eq('is_active', true).in('stock_status', ['low', 'out']).order('quantity', { ascending: true }), 15_000),
-    withTimeout(supabase.from('shifts').select(SHIFT_COLUMNS).not('closed_at', 'is', null).order('opened_at', { ascending: false }).limit(20), 15_000),
+    withTimeout(
+      supabase
+        .from('v_daily_sales')
+        .select('*')
+        .gte('day', from)
+        .lte('day', to)
+        .order('day', { ascending: true }),
+      15_000,
+    ),
+    withTimeout(
+      supabase
+        .from('v_sales_by_method')
+        .select('*')
+        .gte('day', from)
+        .lte('day', to)
+        .order('day', { ascending: true }),
+      15_000,
+    ),
+    withTimeout(
+      supabase
+        .from('v_product_performance')
+        .select('*')
+        .gte('day', from)
+        .lte('day', to)
+        .order('revenue', { ascending: false }),
+      15_000,
+    ),
+    withTimeout(
+      supabase
+        .from('v_stock_overview')
+        .select('*')
+        .eq('is_active', true)
+        .in('stock_status', ['low', 'out'])
+        .order('quantity', { ascending: true }),
+      15_000,
+    ),
+    withTimeout(
+      supabase
+        .from('shifts')
+        .select(SHIFT_COLUMNS)
+        .not('closed_at', 'is', null)
+        .order('opened_at', { ascending: false })
+        .limit(20),
+      15_000,
+    ),
     withTimeout(
       supabase
         .from('sales')
-        .select('id,total,payment_difference,status,sold_at,cashier_id,voided_by,cashier:cashier_id(full_name),voided:voided_by(full_name)')
+        .select(
+          'id,total,payment_difference,status,sold_at,cashier_id,voided_by,cashier:cashier_id(full_name),voided:voided_by(full_name)',
+        )
         .gte('sold_at', fromIso)
         .lte('sold_at', toIso)
         .order('sold_at', { ascending: false }),
@@ -161,7 +240,10 @@ async function fetchDashboardData({ preset, from, to }: { preset: DatePreset; fr
     const openedBy = (s as { opened_by?: { full_name?: string | null } | null }).opened_by;
     return {
       ...s,
-      cashierName: openedBy && typeof openedBy === 'object' && 'full_name' in openedBy ? (openedBy.full_name ?? null) : null,
+      cashierName:
+        openedBy && typeof openedBy === 'object' && 'full_name' in openedBy
+          ? (openedBy.full_name ?? null)
+          : null,
     };
   }) as unknown as ShiftWithCashier[];
   const sales = (salesRes.data ?? []) as unknown as SaleAggregateRow[];
@@ -196,15 +278,23 @@ export function DashboardPage(): JSX.Element {
   const range = useMemo(() => {
     const today = todayNairobi();
     switch (preset) {
-      case 'today': return { from: today, to: today };
-      case 'yesterday': return { from: addDaysNairobi(today, -1), to: addDaysNairobi(today, -1) };
-      case '7d': return { from: addDaysNairobi(today, -6), to: today };
-      case '30d': return { from: addDaysNairobi(today, -29), to: today };
-      default: return { from: customFrom || today, to: customTo || today };
+      case 'today':
+        return { from: today, to: today };
+      case 'yesterday':
+        return { from: addDaysNairobi(today, -1), to: addDaysNairobi(today, -1) };
+      case '7d':
+        return { from: addDaysNairobi(today, -6), to: today };
+      case '30d':
+        return { from: addDaysNairobi(today, -29), to: today };
+      default:
+        return { from: customFrom || today, to: customTo || today };
     }
   }, [preset, customFrom, customTo]);
   const { from, to } = range;
-  const cacheKey = useMemo(() => dashboardCacheKey(`dashboard:${preset}:${from}:${to}`), [preset, from, to]);
+  const cacheKey = useMemo(
+    () => dashboardCacheKey(`dashboard:${preset}:${from}:${to}`),
+    [preset, from, to],
+  );
 
   const cached = useMetaValue<DashboardPayload | null>(cacheKey);
   const [payload, setPayload] = useState<DashboardPayload | null>(null);
@@ -253,19 +343,32 @@ export function DashboardPage(): JSX.Element {
     if (!payload) return;
     exportCsv(`front-page-club-daily-sales-${from}.csv`, dailySalesRows(payload.daily));
     exportCsv(`front-page-club-sales-by-method-${from}.csv`, salesByMethodRows(payload.methods));
-    exportCsv(`front-page-club-product-performance-${from}.csv`, productPerformanceRows(payload.products));
+    exportCsv(
+      `front-page-club-product-performance-${from}.csv`,
+      productPerformanceRows(payload.products),
+    );
     show('Exporting CSV files…', 'info');
   }, [payload, from, show]);
 
   const summary = useMemo(() => computeDailySummary(payload?.daily ?? []), [payload?.daily]);
   const split = useMemo(() => computeMethodSplit(payload?.methods ?? []), [payload?.methods]);
-  const profitCents = useMemo(() => computeProfitCents(payload?.products ?? []), [payload?.products]);
+  const profitCents = useMemo(
+    () => computeProfitCents(payload?.products ?? []),
+    [payload?.products],
+  );
   const totalMethodCents = split.cash + split.mpesa + split.card + split.tab;
   const mismatch: MismatchSummary = payload?.mismatch ?? { count: 0, totalDifferenceCents: 0 };
-  const shareOf = (cents: number): string => (totalMethodCents > 0 ? `${Math.round((cents / totalMethodCents) * 100)}%` : '0%');
+  const shareOf = (cents: number): string =>
+    totalMethodCents > 0 ? `${Math.round((cents / totalMethodCents) * 100)}%` : '0%';
 
   const online = navigator.onLine;
-  const banner = payload ? (!online ? 'Offline — showing last loaded data.' : fetchError ? 'Refresh failed — showing last loaded data.' : null) : null;
+  const banner = payload
+    ? !online
+      ? 'Offline — showing last loaded data.'
+      : fetchError
+        ? 'Refresh failed — showing last loaded data.'
+        : null
+    : null;
 
   // Early returns AFTER all hooks.
   if (status === 'loading') {
@@ -286,8 +389,13 @@ export function DashboardPage(): JSX.Element {
         <div className="mt-10 flex flex-col items-center justify-center text-center">
           <AlertTriangle className="mx-auto h-10 w-10 text-danger" aria-hidden="true" />
           <h3 className="mt-3 text-lg font-bold text-fg">Manager or owner only</h3>
-          <p className="mt-1 text-sm text-muted">Your role ({role ?? '—'}) cannot open this screen.</p>
-          <Link to="/" className="mt-6 min-h-tap inline-flex items-center gap-2 bg-brand text-brand-fg px-4 py-2 rounded-xl font-semibold text-sm">
+          <p className="mt-1 text-sm text-muted">
+            Your role ({role ?? '—'}) cannot open this screen.
+          </p>
+          <Link
+            to="/"
+            className="mt-6 min-h-tap inline-flex items-center gap-2 bg-brand text-brand-fg px-4 py-2 rounded-xl font-semibold text-sm"
+          >
             Go to Sell
           </Link>
         </div>
@@ -302,7 +410,12 @@ export function DashboardPage(): JSX.Element {
         subtitle={`${formatDayLabel(from)} – ${formatDayLabel(to)}`}
         actions={
           <div className="flex flex-col sm:flex-row gap-2 sm:items-center">
-            <Button onClick={handleRefresh} disabled={loading} loading={loading} leftIcon={<RefreshCw className="h-4 w-4" aria-hidden="true" />}>
+            <Button
+              onClick={handleRefresh}
+              disabled={loading}
+              loading={loading}
+              leftIcon={<RefreshCw className="h-4 w-4" aria-hidden="true" />}
+            >
               Refresh
             </Button>
             <Button variant="secondary" onClick={handleExportAll} disabled={loading || !payload}>
@@ -317,7 +430,9 @@ export function DashboardPage(): JSX.Element {
           <AlertTriangle className="h-5 w-5 shrink-0 text-amber" aria-hidden="true" />
           <div className="text-sm text-amber leading-snug">
             <p className="font-semibold">{banner}</p>
-            <p className="mt-1 text-xs text-muted">Loaded {timeAgo(payload.loadedAt)}. Reconnect and tap Refresh to update.</p>
+            <p className="mt-1 text-xs text-muted">
+              Loaded {timeAgo(payload.loadedAt)}. Reconnect and tap Refresh to update.
+            </p>
           </div>
         </div>
       )}
@@ -327,7 +442,11 @@ export function DashboardPage(): JSX.Element {
         <div className="flex flex-col sm:flex-row sm:items-center gap-4">
           <div className="flex gap-2 overflow-x-auto no-scrollbar">
             {PRESETS.map(([value, label]) => (
-              <Button key={value} variant={preset === value ? 'primary' : 'secondary'} onClick={() => setPreset(value)}>
+              <Button
+                key={value}
+                variant={preset === value ? 'primary' : 'secondary'}
+                onClick={() => setPreset(value)}
+              >
                 {label}
               </Button>
             ))}
@@ -368,23 +487,56 @@ export function DashboardPage(): JSX.Element {
         <>
           {/* Key numbers */}
           <section className="mt-6 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-            <StatCard title="Revenue" value={formatKES(summary.revenueCents)} sub={`${summary.salesCount} sale${summary.salesCount === 1 ? '' : 's'}`} />
-            <StatCard title="Avg sale" value={formatKES(summary.avgCents)} sub={summary.salesCount > 0 ? 'per sale' : '—'} />
-            <StatCard title="Voids" value={String(summary.voidsCount)} sub={formatKES(summary.voidsValueCents)} />
+            <StatCard
+              title="Revenue"
+              value={formatKES(summary.revenueCents)}
+              sub={`${summary.salesCount} sale${summary.salesCount === 1 ? '' : 's'}`}
+            />
+            <StatCard
+              title="Avg sale"
+              value={formatKES(summary.avgCents)}
+              sub={summary.salesCount > 0 ? 'per sale' : '—'}
+            />
+            <StatCard
+              title="Voids"
+              value={String(summary.voidsCount)}
+              sub={formatKES(summary.voidsValueCents)}
+            />
             <StatCard title="Discounts" value={formatKES(summary.discountsCents)} />
             <StatCard title="Cash" value={formatCentsPlain(split.cash)} sub={shareOf(split.cash)} />
-            <StatCard title="M-Pesa" value={formatCentsPlain(split.mpesa)} sub={shareOf(split.mpesa)} />
+            <StatCard
+              title="M-Pesa"
+              value={formatCentsPlain(split.mpesa)}
+              sub={shareOf(split.mpesa)}
+            />
             <StatCard title="Card" value={formatCentsPlain(split.card)} sub={shareOf(split.card)} />
             <StatCard title="Tab" value={formatCentsPlain(split.tab)} sub={shareOf(split.tab)} />
-            <StatCard title="Profit" value={profitCents >= 0 ? `+${formatCentsPlain(profitCents)}` : `-${formatCentsPlain(Math.abs(profitCents))}`} sub="Revenue − cost" />
-            <StatCard title="Sales with mismatch" value={String(mismatch.count)} sub={formatDifferenceCents(mismatch.totalDifferenceCents)} />
+            <StatCard
+              title="Profit"
+              value={
+                profitCents >= 0
+                  ? `+${formatCentsPlain(profitCents)}`
+                  : `-${formatCentsPlain(Math.abs(profitCents))}`
+              }
+              sub="Revenue − cost"
+            />
+            <StatCard
+              title="Sales with mismatch"
+              value={String(mismatch.count)}
+              sub={formatDifferenceCents(mismatch.totalDifferenceCents)}
+            />
           </section>
 
           {/* Charts (lazy) */}
           <section className="mt-6">
             <h3 className="text-sm font-semibold text-fg mb-4">Charts</h3>
             <Suspense fallback={<SkeletonRows count={3} className="space-y-3" />}>
-              <Charts daily={payload.daily} methods={payload.methods} products={payload.products} profitCents={profitCents} />
+              <Charts
+                daily={payload.daily}
+                methods={payload.methods}
+                products={payload.products}
+                profitCents={profitCents}
+              />
             </Suspense>
           </section>
 
@@ -392,20 +544,34 @@ export function DashboardPage(): JSX.Element {
           <section className="mt-6 rounded-2xl border border-border bg-surface p-4 sm:p-5">
             <div className="flex items-center justify-between mb-3">
               <h3 className="text-sm font-semibold text-fg">Low / out of stock</h3>
-              <Link to="/stock" className="text-xs text-brand underline">View all stock</Link>
+              <Link to="/stock" className="text-xs text-brand underline">
+                View all stock
+              </Link>
             </div>
             {payload.lowStock.length === 0 ? (
-              <EmptyState title="Stock levels look good" description="No low or out of stock products." className="mt-3" />
+              <EmptyState
+                title="Stock levels look good"
+                description="No low or out of stock products."
+                className="mt-3"
+              />
             ) : (
               <div className="space-y-2">
                 {payload.lowStock.map((p) => (
-                  <Link key={p.product_id} to={`/stock/restock?product=${p.product_id}`} className="block min-h-tap rounded-xl border border-border bg-surface-2 p-3 sm:flex sm:items-center sm:justify-between hover:bg-surface-3 transition-colors">
+                  <Link
+                    key={p.product_id}
+                    to={`/stock/restock?product=${p.product_id}`}
+                    className="block min-h-tap rounded-xl border border-border bg-surface-2 p-3 sm:flex sm:items-center sm:justify-between hover:bg-surface-3 transition-colors"
+                  >
                     <div className="mb-2 sm:mb-0">
                       <div className="font-semibold text-fg">{p.name}</div>
-                      <div className="text-[11px] text-muted">{p.sku ?? p.barcode ?? '—'} · {p.quantity} {p.unit}</div>
+                      <div className="text-[11px] text-muted">
+                        {p.sku ?? p.barcode ?? '—'} · {p.quantity} {p.unit}
+                      </div>
                     </div>
                     <Badge color={p.stock_status === 'out' ? 'red' : 'amber'} size="sm">
-                      {p.stock_status === 'out' ? 'Out of stock' : `Low (≤ ${p.low_stock_threshold})`}
+                      {p.stock_status === 'out'
+                        ? 'Out of stock'
+                        : `Low (≤ ${p.low_stock_threshold})`}
                     </Badge>
                   </Link>
                 ))}
@@ -416,7 +582,9 @@ export function DashboardPage(): JSX.Element {
 
           {/* Cash-up variances */}
           <section className="mt-6 rounded-2xl border border-border bg-surface p-4 sm:p-5">
-            <h3 className="text-sm font-semibold text-fg mb-3">Cash-up variances (recent closed shifts)</h3>
+            <h3 className="text-sm font-semibold text-fg mb-3">
+              Cash-up variances (recent closed shifts)
+            </h3>
             <div className="overflow-x-auto">
               <table className="w-full text-left border-collapse">
                 <thead>
@@ -438,11 +606,20 @@ export function DashboardPage(): JSX.Element {
                       <tr key={s.id} className="border-b border-white/10">
                         <td className="py-3 text-muted">{formatTimeNairobi(s.opened_at)}</td>
                         <td className="py-3 text-muted">{s.cashierName ?? '—'}</td>
-                        <td className="py-3 text-right num text-muted">{formatKES(toCents(s.opening_float))}</td>
-                        <td className="py-3 text-right num text-muted">{s.expected_cash == null ? '—' : formatKES(toCents(s.expected_cash))}</td>
-                        <td className="py-3 text-right num text-muted">{s.counted_cash == null ? '—' : formatKES(toCents(s.counted_cash))}</td>
-                        <td className={`py-3 text-right num font-semibold text-${color}-600 dark:text-${color}-400`}>
-                          {varianceCents >= 0 ? '+' : ''}{formatKES(varianceCents)}
+                        <td className="py-3 text-right num text-muted">
+                          {formatKES(toCents(s.opening_float))}
+                        </td>
+                        <td className="py-3 text-right num text-muted">
+                          {s.expected_cash == null ? '—' : formatKES(toCents(s.expected_cash))}
+                        </td>
+                        <td className="py-3 text-right num text-muted">
+                          {s.counted_cash == null ? '—' : formatKES(toCents(s.counted_cash))}
+                        </td>
+                        <td
+                          className={`py-3 text-right num font-semibold text-${color}-600 dark:text-${color}-400`}
+                        >
+                          {varianceCents >= 0 ? '+' : ''}
+                          {formatKES(varianceCents)}
                         </td>
                         <td className="py-3 text-muted truncate max-w-[140px]">{s.notes ?? '—'}</td>
                       </tr>
@@ -451,7 +628,9 @@ export function DashboardPage(): JSX.Element {
                 </tbody>
               </table>
             </div>
-            {payload.shifts.length === 0 && <p className="mt-3 text-xs text-muted">No closed shifts yet.</p>}
+            {payload.shifts.length === 0 && (
+              <p className="mt-3 text-xs text-muted">No closed shifts yet.</p>
+            )}
           </section>
 
           {/* Staff performance + voids */}

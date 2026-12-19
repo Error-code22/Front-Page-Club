@@ -18,12 +18,18 @@ export function ProductGrid({ onAdd, onToggleFavourite }: ProductGridProps): JSX
   const available = useAvailableStock();
   const deferredSearch = useDeferredValue(search);
   const rawFavourites = useMetaValue<string[]>(favouriteProductsKey());
-  const favourites = useMemo(() => new Set(Array.isArray(rawFavourites) ? rawFavourites : []), [rawFavourites]);
+  const favourites = useMemo(
+    () => new Set(Array.isArray(rawFavourites) ? rawFavourites : []),
+    [rawFavourites],
+  );
 
-  const handleScan = useCallback((barcode: string) => {
-    const match = products?.find((p) => p.barcode === barcode);
-    if (match) onAdd(match.id);
-  }, [products, onAdd]);
+  const handleScan = useCallback(
+    (barcode: string) => {
+      const match = products?.find((p) => p.barcode === barcode);
+      if (match) onAdd(match.id);
+    },
+    [products, onAdd],
+  );
 
   useScanner(handleScan);
 
@@ -31,7 +37,8 @@ export function ProductGrid({ onAdd, onToggleFavourite }: ProductGridProps): JSX
     const term = (deferredSearch ?? '').trim().toLowerCase();
     return (products ?? []).filter((p) => {
       if (selected === 'favourites' && !favourites.has(p.id)) return false;
-      if (selected && selected !== 'all' && selected !== 'favourites' && p.category_id !== selected) return false;
+      if (selected && selected !== 'all' && selected !== 'favourites' && p.category_id !== selected)
+        return false;
       if (!p.is_active) return false;
       if (term) {
         const haystack = `${p.name} ${p.sku ?? ''} ${p.barcode ?? ''}`.toLowerCase();
@@ -41,11 +48,14 @@ export function ProductGrid({ onAdd, onToggleFavourite }: ProductGridProps): JSX
     });
   }, [products, deferredSearch, selected, favourites]);
 
-  const chips = useMemo(() => [
-    { id: 'all', label: 'All' },
-    ...(categories ?? []).map((c) => ({ id: c.id, label: c.name })),
-    { id: 'favourites', label: `Favourites (${favourites.size})` },
-  ], [categories, favourites.size]);
+  const chips = useMemo(
+    () => [
+      { id: 'all', label: 'All' },
+      ...(categories ?? []).map((c) => ({ id: c.id, label: c.name })),
+      { id: 'favourites', label: `Favourites (${favourites.size})` },
+    ],
+    [categories, favourites.size],
+  );
 
   return (
     <section className="flex min-w-0 flex-col gap-4">

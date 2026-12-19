@@ -46,7 +46,10 @@ export function nairobiDayRange(dateStr: string): { fromIso: string; toIso: stri
 }
 
 /** UTC ISO range for an inclusive list of Nairobi dates [startDate, endDate]. */
-export function nairobiRange(startDate: string, endDate: string): { fromIso: string; toIso: string } {
+export function nairobiRange(
+  startDate: string,
+  endDate: string,
+): { fromIso: string; toIso: string } {
   return {
     fromIso: nairobiDayRange(startDate).fromIso,
     toIso: nairobiDayRange(endDate).toIso,

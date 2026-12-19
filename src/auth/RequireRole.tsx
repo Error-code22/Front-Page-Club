@@ -51,9 +51,7 @@ export function RequireRole({ roles, children }: RequireRoleProps): ReactElement
           <h1 className="mt-1 text-xl font-bold text-fg">
             You don&apos;t have access to this page.
           </h1>
-          <p className="mt-2 text-sm text-muted">
-            Your role ({role}) can&apos;t open this screen.
-          </p>
+          <p className="mt-2 text-sm text-muted">Your role ({role}) can&apos;t open this screen.</p>
           <Link
             to="/"
             className="mt-6 inline-flex min-h-tap w-full items-center justify-center rounded-xl bg-brand px-4 text-base font-semibold text-brand-fg"

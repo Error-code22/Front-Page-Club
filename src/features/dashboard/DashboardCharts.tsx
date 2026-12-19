@@ -31,7 +31,12 @@ interface DashboardChartsProps {
   profitCents: number;
 }
 
-function DashboardCharts({ daily, methods, products, profitCents }: DashboardChartsProps): JSX.Element {
+function DashboardCharts({
+  daily,
+  methods,
+  products,
+  profitCents,
+}: DashboardChartsProps): JSX.Element {
   const split = useMemo(() => computeMethodSplit(methods), [methods]);
   const byUnits = useMemo(() => topProductsByUnits(products), [products]);
   const byRevenue = useMemo(() => topProductsByRevenue(products), [products]);
@@ -60,8 +65,16 @@ function DashboardCharts({ daily, methods, products, profitCents }: DashboardCha
               <CartesianGrid strokeDasharray="3 3" vertical={false} />
               <XAxis dataKey="day" tick={{ fontSize: 11 }} />
               <YAxis tickFormatter={(value) => formatCentsPlain(Math.round(Number(value)))} />
-              <Tooltip formatter={(value) => `KSh ${formatCentsPlain(Math.round(Number(value)))}`} />
-              <Area type="monotone" dataKey="revenue" stroke="#22d3ee" fill="#22d3ee" fillOpacity={0.15} />
+              <Tooltip
+                formatter={(value) => `KSh ${formatCentsPlain(Math.round(Number(value)))}`}
+              />
+              <Area
+                type="monotone"
+                dataKey="revenue"
+                stroke="#22d3ee"
+                fill="#22d3ee"
+                fillOpacity={0.15}
+              />
             </LineChart>
           </ResponsiveContainer>
         )}
@@ -89,7 +102,9 @@ function DashboardCharts({ daily, methods, products, profitCents }: DashboardCha
                   }}
                 />
                 <Label />
-                {methodData.map((item, i) => <Cell key={`method-cell-${i}`} fill={item.fill} />)}
+                {methodData.map((item, i) => (
+                  <Cell key={`method-cell-${i}`} fill={item.fill} />
+                ))}
               </Pie>
             </PieChart>
           </ResponsiveContainer>
@@ -97,10 +112,15 @@ function DashboardCharts({ daily, methods, products, profitCents }: DashboardCha
         <div className="mt-4 grid grid-cols-1 sm:grid-cols-4 gap-2 text-xs">
           {methodData.map((item) => (
             <div key={item.name} className="flex items-center gap-2">
-              <span className="w-3 h-3 rounded-full" style={{ backgroundColor: item.fill }} aria-hidden="true" />
+              <span
+                className="w-3 h-3 rounded-full"
+                style={{ backgroundColor: item.fill }}
+                aria-hidden="true"
+              />
               <span className="text-muted">{item.name}</span>
               <span className="ml-auto text-fg font-semibold">
-                {formatCentsPlain(item.amount)} {totalMethod > 0 ? `(${Math.round((item.amount / totalMethod) * 100)}%)` : '(0%)'}
+                {formatCentsPlain(item.amount)}{' '}
+                {totalMethod > 0 ? `(${Math.round((item.amount / totalMethod) * 100)}%)` : '(0%)'}
               </span>
             </div>
           ))}
@@ -122,10 +142,13 @@ function DashboardCharts({ daily, methods, products, profitCents }: DashboardCha
         <div className="flex items-baseline justify-between mb-3">
           <h3 className="text-sm font-semibold text-fg">Profit</h3>
           <span className={`num font-bold ${profitCents < 0 ? 'text-danger' : 'text-fg'}`}>
-            {profitCents >= 0 ? '+' : '-'}{formatCentsPlain(Math.abs(profitCents))}
+            {profitCents >= 0 ? '+' : '-'}
+            {formatCentsPlain(Math.abs(profitCents))}
           </span>
         </div>
-        <p className="text-xs text-muted">Revenue − cost from completed sales (sale_items unit_cost snapshot).</p>
+        <p className="text-xs text-muted">
+          Revenue − cost from completed sales (sale_items unit_cost snapshot).
+        </p>
       </section>
     </div>
   );
@@ -147,7 +170,11 @@ function ProductBars({ data, valueKey, unit, fill }: ProductBarsProps): JSX.Elem
         <p className="text-sm text-muted mt-10">No products sold in this range.</p>
       ) : (
         <ResponsiveContainer width="100%" height={240}>
-          <BarChart data={chartData} layout="vertical" margin={{ left: 80, right: 20, top: 20, bottom: 10 }}>
+          <BarChart
+            data={chartData}
+            layout="vertical"
+            margin={{ left: 80, right: 20, top: 20, bottom: 10 }}
+          >
             <XAxis type="number" dataKey="value" tick={{ fontSize: 11 }} />
             <YAxis dataKey="name" type="category" tick={{ fontSize: 11 }} />
             <Tooltip
@@ -160,7 +187,9 @@ function ProductBars({ data, valueKey, unit, fill }: ProductBarsProps): JSX.Elem
           </BarChart>
         </ResponsiveContainer>
       )}
-      <div className="mt-2 text-xs text-muted text-right">{total} {unit === 'KES' ? 'total revenue' : 'total units'}</div>
+      <div className="mt-2 text-xs text-muted text-right">
+        {total} {unit === 'KES' ? 'total revenue' : 'total units'}
+      </div>
     </div>
   );
 }

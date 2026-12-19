@@ -62,7 +62,9 @@ export function Button({
       {...rest}
     >
       {spinner}
-      {loading && children === null ? null : leftIcon && <span className={!rightIcon ? 'mr-1' : ''}>{leftIcon}</span>}
+      {loading && children === null
+        ? null
+        : leftIcon && <span className={!rightIcon ? 'mr-1' : ''}>{leftIcon}</span>}
       {children !== undefined && children !== null && <span>{children}</span>}
       {rightIcon && <span className="ml-1">{rightIcon}</span>}
     </button>

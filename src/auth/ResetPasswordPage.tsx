@@ -21,9 +21,7 @@ function hasRecoveryParams(): boolean {
   const hash = window.location.hash;
   const search = window.location.search;
   return (
-    hash.includes('type=recovery') ||
-    hash.includes('access_token=') ||
-    search.includes('code=')
+    hash.includes('type=recovery') || hash.includes('access_token=') || search.includes('code=')
   );
 }
 

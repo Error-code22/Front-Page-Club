@@ -2,13 +2,7 @@
 import type { UserRole } from '@/types/db';
 
 export type AppErrorCode =
-  | 'VALIDATION'
-  | 'OFFLINE'
-  | 'TIMEOUT'
-  | 'FORBIDDEN'
-  | 'NOT_FOUND'
-  | 'CONFLICT'
-  | 'UNKNOWN';
+  'VALIDATION' | 'OFFLINE' | 'TIMEOUT' | 'FORBIDDEN' | 'NOT_FOUND' | 'CONFLICT' | 'UNKNOWN';
 
 export class AppError extends Error {
   readonly code: AppErrorCode;

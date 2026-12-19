@@ -53,7 +53,11 @@ export function CustomerDetailPage({ customerId }: CustomerDetailPageProps): JSX
   const [openSettle, setOpenSettle] = useState(false);
   const [openEdit, setOpenEdit] = useState(false);
   const [openConfirmDeactivate, setOpenConfirmDeactivate] = useState(false);
-  const [settleForm, setSettleForm] = useState<SettleForm>({ amount: '', method: 'cash', reference: '' });
+  const [settleForm, setSettleForm] = useState<SettleForm>({
+    amount: '',
+    method: 'cash',
+    reference: '',
+  });
   const [settleError, setSettleError] = useState<string | null>(null);
   const [settling, setSettling] = useState(false);
 
@@ -61,10 +65,7 @@ export function CustomerDetailPage({ customerId }: CustomerDetailPageProps): JSX
   const loadBalance = useCallback(async () => {
     setBalanceError(null);
     try {
-      const { data, error } = await withTimeout(
-        supabase.rpc('get_customer_balances'),
-        15_000,
-      );
+      const { data, error } = await withTimeout(supabase.rpc('get_customer_balances'), 15_000);
       if (error) throw error;
       const rows = (data ?? []) as Array<{ customer_id: string; balance: number }>;
       const row = rows.find((r) => r.customer_id === customerId);
@@ -148,10 +149,10 @@ export function CustomerDetailPage({ customerId }: CustomerDetailPageProps): JSX
       setSettleForm({ amount: '', method: 'cash', reference: '' });
       setOpenSettle(false);
       toast.success(
-        `Tab payment of ${formatKES(amountCents)} recorded.`
-        + (typeof navigator !== 'undefined' && !navigator.onLine
-          ? ' It will sync when you’re back online.'
-          : ''),
+        `Tab payment of ${formatKES(amountCents)} recorded.` +
+          (typeof navigator !== 'undefined' && !navigator.onLine
+            ? ' It will sync when you’re back online.'
+            : ''),
       );
     } catch (err) {
       setSettleError(friendlyError(err, role));
@@ -181,12 +182,17 @@ export function CustomerDetailPage({ customerId }: CustomerDetailPageProps): JSX
   };
 
   const activeBadge = customer?.is_active ? (
-    <Badge color="green" size="sm">Active</Badge>
+    <Badge color="green" size="sm">
+      Active
+    </Badge>
   ) : (
-    <Badge color="gray" size="sm">Inactive</Badge>
+    <Badge color="gray" size="sm">
+      Inactive
+    </Badge>
   );
 
-  const balanceLabel = balanceCents > 0 ? 'Outstanding tab' : balanceCents < 0 ? 'Credit' : 'Cleared';
+  const balanceLabel =
+    balanceCents > 0 ? 'Outstanding tab' : balanceCents < 0 ? 'Credit' : 'Cleared';
   const balanceColor = balanceCents > 0 ? 'amber' : balanceCents < 0 ? 'blue' : 'green';
 
   return (
@@ -199,21 +205,33 @@ export function CustomerDetailPage({ customerId }: CustomerDetailPageProps): JSX
           <div className="mt-4 flex flex-col sm:flex-row gap-4 sm:items-center">
             <div className="flex-1 min-w-0">
               <div className="text-xs text-muted">Phone</div>
-              <div className="text-lg text-fg font-medium">{customer.phone ?? 'No phone on file'}</div>
+              <div className="text-lg text-fg font-medium">
+                {customer.phone ?? 'No phone on file'}
+              </div>
             </div>
             <div className="flex-1 min-w-0 border-t border-white/10 sm:border-t-0 sm:border-l pt-3 sm:pt-0 sm:pl-4">
               <div className="text-xs text-muted">Status</div>
               <div className="flex items-baseline gap-2">
                 {activeBadge}
                 <span className="num text-lg font-semibold text-fg">{formatKES(balanceCents)}</span>
-                <span className={`text-sm text-${balanceColor}-600 dark:text-${balanceColor}-400`}>{balanceLabel}</span>
+                <span className={`text-sm text-${balanceColor}-600 dark:text-${balanceColor}-400`}>
+                  {balanceLabel}
+                </span>
               </div>
             </div>
             <div className="flex gap-2">
-              <Button variant="ghost" onClick={() => setOpenEdit(true)} disabled={!canEditOrDeactivate || !customer?.is_active}>
+              <Button
+                variant="ghost"
+                onClick={() => setOpenEdit(true)}
+                disabled={!canEditOrDeactivate || !customer?.is_active}
+              >
                 Edit
               </Button>
-              <Button variant="danger" onClick={() => setOpenConfirmDeactivate(true)} disabled={!canEditOrDeactivate || !customer?.is_active}>
+              <Button
+                variant="danger"
+                onClick={() => setOpenConfirmDeactivate(true)}
+                disabled={!canEditOrDeactivate || !customer?.is_active}
+              >
                 Deactivate
               </Button>
               <Button
@@ -239,7 +257,10 @@ export function CustomerDetailPage({ customerId }: CustomerDetailPageProps): JSX
               {loadingTabPayments ? (
                 <div className="h-24 flex items-center justify-center text-muted">Loading…</div>
               ) : tabPayments.length === 0 ? (
-                <EmptyState title="No tab payments" description="There are no tab settlements for this customer yet." />
+                <EmptyState
+                  title="No tab payments"
+                  description="There are no tab settlements for this customer yet."
+                />
               ) : (
                 <table className="w-full text-left border-collapse">
                   <thead>
@@ -256,7 +277,9 @@ export function CustomerDetailPage({ customerId }: CustomerDetailPageProps): JSX
                       <tr key={p.id} className="border-b border-white/10">
                         <td className="py-3 text-muted">{formatDateTimeNairobi(p.created_at)}</td>
                         <td className="py-3 text-muted capitalize">{p.method}</td>
-                        <td className="py-3 text-right num text-fg">{formatKES(toCents(p.amount))}</td>
+                        <td className="py-3 text-right num text-fg">
+                          {formatKES(toCents(p.amount))}
+                        </td>
                         <td className="py-3 text-muted">{p.status}</td>
                         <td className="py-3 text-muted">{p.reference ?? p.mpesa_phone ?? '—'}</td>
                       </tr>
@@ -272,7 +295,9 @@ export function CustomerDetailPage({ customerId }: CustomerDetailPageProps): JSX
             <form onSubmit={handleSettleSubmit} className="space-y-4">
               <div className="space-y-1">
                 <label className="block text-xs text-muted">Amount to settle</label>
-                <span className="text-xs text-muted">Outstanding balance: {formatKES(balanceCents)}</span>
+                <span className="text-xs text-muted">
+                  Outstanding balance: {formatKES(balanceCents)}
+                </span>
                 <input
                   type="text"
                   value={settleForm.amount}
@@ -308,7 +333,11 @@ export function CustomerDetailPage({ customerId }: CustomerDetailPageProps): JSX
               </div>
               {settleError && <p className="text-xs text-danger">{settleError}</p>}
               <div className="flex justify-end gap-2 pt-2">
-                <Button variant="secondary" onClick={() => setOpenSettle(false)} disabled={settling}>
+                <Button
+                  variant="secondary"
+                  onClick={() => setOpenSettle(false)}
+                  disabled={settling}
+                >
                   Cancel
                 </Button>
                 <Button disabled={settling || !canSettle} type="submit">
@@ -329,11 +358,22 @@ export function CustomerDetailPage({ customerId }: CustomerDetailPageProps): JSX
           />
 
           {/* Confirm deactivate */}
-          <Modal open={openConfirmDeactivate} onClose={() => setOpenConfirmDeactivate(false)} title="Deactivate customer">
-            <p className="text-sm text-muted mb-4">This customer will be marked inactive. They won’t appear in the customer list, but their history is kept.</p>
+          <Modal
+            open={openConfirmDeactivate}
+            onClose={() => setOpenConfirmDeactivate(false)}
+            title="Deactivate customer"
+          >
+            <p className="text-sm text-muted mb-4">
+              This customer will be marked inactive. They won’t appear in the customer list, but
+              their history is kept.
+            </p>
             <div className="flex justify-end gap-2">
-              <Button variant="secondary" onClick={() => setOpenConfirmDeactivate(false)}>Cancel</Button>
-              <Button variant="danger" onClick={handleDeactivate}>Deactivate</Button>
+              <Button variant="secondary" onClick={() => setOpenConfirmDeactivate(false)}>
+                Cancel
+              </Button>
+              <Button variant="danger" onClick={handleDeactivate}>
+                Deactivate
+              </Button>
             </div>
           </Modal>
         </>

@@ -48,8 +48,7 @@ export function LockScreen(): ReactElement {
         </h1>
         <p className="mt-1 text-sm text-muted">Enter your password to continue</p>
         <p className="mt-2 text-xs text-muted">
-          Signed in as{' '}
-          <span className="font-medium text-fg">{profile?.fullName || 'Staff'}</span>
+          Signed in as <span className="font-medium text-fg">{profile?.fullName || 'Staff'}</span>
           {profile ? ` (${profile.role})` : ''}
         </p>
 

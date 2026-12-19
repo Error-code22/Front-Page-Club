@@ -15,7 +15,11 @@ export interface SaleSuccessProps {
 export function SaleSuccess({ sale, onPrint, onShare, onNewSale }: SaleSuccessProps): JSX.Element {
   const settings = useSettings();
   const [paperWidth, setPaperWidth] = useState<'58' | '80'>('58');
-  const ctx = { clubName: settings.clubName, footer: settings.receiptFooter, cashierName: sale.cashierName ?? null };
+  const ctx = {
+    clubName: settings.clubName,
+    footer: settings.receiptFooter,
+    cashierName: sale.cashierName ?? null,
+  };
 
   useEffect(() => {
     void getDevicePreferences().then((prefs) => setPaperWidth(prefs.receiptPaperWidth));
@@ -29,9 +33,15 @@ export function SaleSuccess({ sale, onPrint, onShare, onNewSale }: SaleSuccessPr
       </div>
       <ReceiptFromSale sale={sale} paperWidth={paperWidth} ctx={ctx} showControls={false} />
       <div className="flex gap-3 sm:gap-4">
-        <Button onClick={onPrint} fullWidth>Print receipt</Button>
-        <Button variant="ghost" onClick={onShare} fullWidth>Share receipt</Button>
-        <Button variant="secondary" onClick={onNewSale} fullWidth>New sale</Button>
+        <Button onClick={onPrint} fullWidth>
+          Print receipt
+        </Button>
+        <Button variant="ghost" onClick={onShare} fullWidth>
+          Share receipt
+        </Button>
+        <Button variant="secondary" onClick={onNewSale} fullWidth>
+          New sale
+        </Button>
       </div>
     </div>
   );

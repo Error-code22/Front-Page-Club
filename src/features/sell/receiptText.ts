@@ -38,7 +38,14 @@ function lineItemText(line: ReceiptLine, width: number): string[] {
 }
 
 function paymentText(payment: ReceiptPayment, width: number): string {
-  const label = payment.method === 'cash' ? 'Cash' : payment.method === 'mpesa' ? 'M-Pesa' : payment.method === 'card' ? 'Card' : 'Tab';
+  const label =
+    payment.method === 'cash'
+      ? 'Cash'
+      : payment.method === 'mpesa'
+        ? 'M-Pesa'
+        : payment.method === 'card'
+          ? 'Card'
+          : 'Tab';
   const ref = payment.reference ? ` (${payment.reference})` : '';
   const status = payment.status && payment.status !== 'confirmed' ? ` [${payment.status}]` : '';
   return `${label}${ref}${status}  ${amountText(payment.amountCents, width - label.length - ref.length - status.length - 2)}`;
@@ -53,7 +60,13 @@ export function receiptToText(data: ReceiptData, paperWidth: PaperWidth = '58'):
   lines.push(center(data.footer, width));
   lines.push(STAR_LINE(width));
   lines.push(`Ref: ${data.localRef ?? data.receiptNo?.toString() ?? '—'}`);
-  lines.push(new Date(data.soldAt).toLocaleString('en-KE', { dateStyle: 'short', timeStyle: 'short', timeZone: 'Africa/Nairobi' }));
+  lines.push(
+    new Date(data.soldAt).toLocaleString('en-KE', {
+      dateStyle: 'short',
+      timeStyle: 'short',
+      timeZone: 'Africa/Nairobi',
+    }),
+  );
   if (data.cashierName) lines.push(`Cashier: ${data.cashierName}`);
   if (data.status === 'voided') lines.push(`VOIDED: ${data.voidReason ?? ''}`.trimEnd());
   lines.push(DASH_LINE(width));

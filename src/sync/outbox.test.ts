@@ -2,9 +2,18 @@ import { describe, expect, it, beforeEach, afterEach } from 'vitest';
 import { db } from '@/db/dexie';
 import { META } from '@/db/meta';
 import { AppError } from '@/lib/errors';
-import { enqueueCreateSale, enqueueOpenShift, enqueueCloseShift, enqueueAddCustomer,
-  enqueueRecordTabPayment, retryOutboxItem, dismissOutboxItem, exportUnsyncedSales,
-  buildUnsyncedSalesJson, OUTBOX_CHANGED_EVENT } from './outbox';
+import {
+  enqueueCreateSale,
+  enqueueOpenShift,
+  enqueueCloseShift,
+  enqueueAddCustomer,
+  enqueueRecordTabPayment,
+  retryOutboxItem,
+  dismissOutboxItem,
+  exportUnsyncedSales,
+  buildUnsyncedSalesJson,
+  OUTBOX_CHANGED_EVENT,
+} from './outbox';
 import type { CreateSaleInput, OutboxItem } from '@/types/domain';
 import type { CreateSalePayload } from '@/types/db';
 
@@ -23,8 +32,22 @@ function clearTables(): Promise<void> {
 
 const baseInput = (overrides: Partial<CreateSaleInput> = {}): CreateSaleInput => ({
   lines: [
-    { productId: 'prod-tusker', name: 'Tusker Lager 500ml', unitPriceCents: 30000, quantity: 2, unit: 'piece', trackStock: true },
-    { productId: 'prod-water', name: 'Water 500ml', unitPriceCents: 5000, quantity: 1, unit: 'bottle', trackStock: false },
+    {
+      productId: 'prod-tusker',
+      name: 'Tusker Lager 500ml',
+      unitPriceCents: 30000,
+      quantity: 2,
+      unit: 'piece',
+      trackStock: true,
+    },
+    {
+      productId: 'prod-water',
+      name: 'Water 500ml',
+      unitPriceCents: 5000,
+      quantity: 1,
+      unit: 'bottle',
+      trackStock: false,
+    },
   ],
   discountCents: 0,
   payments: [{ method: 'cash', amountCents: 65000 }],
@@ -41,12 +64,16 @@ beforeEach(async () => {
   await clearTables();
   capturedEvents = [];
   if (typeof window !== 'undefined') {
-    window.addEventListener(OUTBOX_CHANGED_EVENT, () => { capturedEvents.push(OUTBOX_CHANGED_EVENT); });
+    window.addEventListener(OUTBOX_CHANGED_EVENT, () => {
+      capturedEvents.push(OUTBOX_CHANGED_EVENT);
+    });
   }
 });
 afterEach(async () => {
   if (typeof window !== 'undefined') {
-    window.removeEventListener(OUTBOX_CHANGED_EVENT, () => { capturedEvents.push(OUTBOX_CHANGED_EVENT); });
+    window.removeEventListener(OUTBOX_CHANGED_EVENT, () => {
+      capturedEvents.push(OUTBOX_CHANGED_EVENT);
+    });
   }
   await clearTables();
 });
@@ -88,11 +115,13 @@ describe('enqueueCreateSale', () => {
   });
 
   it('strips discount for cashiers', async () => {
-    const { sale, outboxItem } = await enqueueCreateSale(baseInput({
-      cashierRole: 'cashier',
-      discountCents: 5000,
-      notes: 'happy hour',
-    }));
+    const { sale, outboxItem } = await enqueueCreateSale(
+      baseInput({
+        cashierRole: 'cashier',
+        discountCents: 5000,
+        notes: 'happy hour',
+      }),
+    );
     expect(sale.discountCents).toBe(0);
     expect(sale.localTotalCents).toBe(65000);
     expect(asSalePayload(outboxItem).discount).toBe(0);
@@ -100,12 +129,14 @@ describe('enqueueCreateSale', () => {
   });
 
   it('honours discount with a note for managers', async () => {
-    const { sale, outboxItem } = await enqueueCreateSale(baseInput({
-      cashierRole: 'manager',
-      discountCents: 5000,
-      payments: [{ method: 'cash', amountCents: 60000 }],
-      notes: 'promo',
-    }));
+    const { sale, outboxItem } = await enqueueCreateSale(
+      baseInput({
+        cashierRole: 'manager',
+        discountCents: 5000,
+        payments: [{ method: 'cash', amountCents: 60000 }],
+        notes: 'promo',
+      }),
+    );
     expect(sale.discountCents).toBe(5000);
     expect(sale.localTotalCents).toBe(60000);
     expect(asSalePayload(outboxItem).discount).toBe(50);
@@ -113,49 +144,107 @@ describe('enqueueCreateSale', () => {
   });
 
   it('requires a discount note for manager discounts', async () => {
-    await expect(enqueueCreateSale(baseInput({
-      cashierRole: 'manager',
-      discountCents: 5000,
-    }))).rejects.toMatchObject(new AppError('A note (at least 3 characters) is required for a discount.', 'VALIDATION'));
+    await expect(
+      enqueueCreateSale(
+        baseInput({
+          cashierRole: 'manager',
+          discountCents: 5000,
+        }),
+      ),
+    ).rejects.toMatchObject(
+      new AppError('A note (at least 3 characters) is required for a discount.', 'VALIDATION'),
+    );
   });
 
   it('throws when payments do not add up to the total', async () => {
-    await expect(enqueueCreateSale(baseInput({
-      payments: [{ method: 'cash', amountCents: 50000 }],
-    }))).rejects.toMatchObject(new AppError('Payments do not add up to the sale total.', 'VALIDATION'));
+    await expect(
+      enqueueCreateSale(
+        baseInput({
+          payments: [{ method: 'cash', amountCents: 50000 }],
+        }),
+      ),
+    ).rejects.toMatchObject(
+      new AppError('Payments do not add up to the sale total.', 'VALIDATION'),
+    );
   });
 
   it('rejects an empty cart', async () => {
-    await expect(enqueueCreateSale(baseInput({ lines: [] })))
-      .rejects.toMatchObject(new AppError('Add at least one item to the sale.', 'VALIDATION'));
+    await expect(enqueueCreateSale(baseInput({ lines: [] }))).rejects.toMatchObject(
+      new AppError('Add at least one item to the sale.', 'VALIDATION'),
+    );
   });
 
   it('rejects quantities outside 1..999', async () => {
-    await expect(enqueueCreateSale(baseInput({
-      lines: [{ productId: 'p1', name: 'x', unitPriceCents: 1000, quantity: 0, unit: 'piece', trackStock: true }],
-    }))).rejects.toThrow(AppError);
-    await expect(enqueueCreateSale(baseInput({
-      lines: [{ productId: 'p1', name: 'x', unitPriceCents: 1000, quantity: 1000, unit: 'piece', trackStock: true }],
-    }))).rejects.toThrow(AppError);
+    await expect(
+      enqueueCreateSale(
+        baseInput({
+          lines: [
+            {
+              productId: 'p1',
+              name: 'x',
+              unitPriceCents: 1000,
+              quantity: 0,
+              unit: 'piece',
+              trackStock: true,
+            },
+          ],
+        }),
+      ),
+    ).rejects.toThrow(AppError);
+    await expect(
+      enqueueCreateSale(
+        baseInput({
+          lines: [
+            {
+              productId: 'p1',
+              name: 'x',
+              unitPriceCents: 1000,
+              quantity: 1000,
+              unit: 'piece',
+              trackStock: true,
+            },
+          ],
+        }),
+      ),
+    ).rejects.toThrow(AppError);
   });
 
   it('rejects cash tendered below the amount', async () => {
-    await expect(enqueueCreateSale(baseInput({
-      payments: [{ method: 'cash', amountCents: 65000, tenderedCents: 50000 }],
-    }))).rejects.toThrow(AppError);
+    await expect(
+      enqueueCreateSale(
+        baseInput({
+          payments: [{ method: 'cash', amountCents: 65000, tenderedCents: 50000 }],
+        }),
+      ),
+    ).rejects.toThrow(AppError);
   });
 
   it('requires a customer for tab payments', async () => {
-    await expect(enqueueCreateSale(baseInput({
-      payments: [{ method: 'tab', amountCents: 65000 }],
-    }))).rejects.toThrow(AppError);
+    await expect(
+      enqueueCreateSale(
+        baseInput({
+          payments: [{ method: 'tab', amountCents: 65000 }],
+        }),
+      ),
+    ).rejects.toThrow(AppError);
   });
 
   it('computes cash change due', async () => {
-    const { sale } = await enqueueCreateSale(baseInput({
-      lines: [{ productId: 'p1', name: 'x', unitPriceCents: 30000, quantity: 1, unit: 'piece', trackStock: true }],
-      payments: [{ method: 'cash', amountCents: 30000, tenderedCents: 50000 }],
-    }));
+    const { sale } = await enqueueCreateSale(
+      baseInput({
+        lines: [
+          {
+            productId: 'p1',
+            name: 'x',
+            unitPriceCents: 30000,
+            quantity: 1,
+            unit: 'piece',
+            trackStock: true,
+          },
+        ],
+        payments: [{ method: 'cash', amountCents: 30000, tenderedCents: 50000 }],
+      }),
+    );
     expect(sale.changeCents).toBe(20000);
   });
 
@@ -181,7 +270,10 @@ describe('enqueueCreateSale', () => {
   });
 
   it('falls back to the locally tracked open shift', async () => {
-    await db.meta.put({ key: META.openShift, value: { id: 'shift-local', openedAt: new Date().toISOString(), openingFloatCents: 10000 } });
+    await db.meta.put({
+      key: META.openShift,
+      value: { id: 'shift-local', openedAt: new Date().toISOString(), openingFloatCents: 10000 },
+    });
     const { outboxItem } = await enqueueCreateSale(baseInput());
     expect(asSalePayload(outboxItem).shift_id).toBe('shift-local');
   });
@@ -221,10 +313,18 @@ describe('open_shift / close_shift / add_customer / record_tab_payment', () => {
   it('enqueues open_shift and stores the local meta', async () => {
     const id = await enqueueOpenShift(10000);
     const meta = await db.meta.get(META.openShift);
-    expect(meta?.value).toMatchObject({ id, openedAt: expect.any(String), openingFloatCents: 10000 });
+    expect(meta?.value).toMatchObject({
+      id,
+      openedAt: expect.any(String),
+      openingFloatCents: 10000,
+    });
     const item = (await db.outbox.toArray())[0];
     expect(item?.type).toBe('open_shift');
-    expect(item?.payload).toMatchObject({ id, opening_float_cents: 10000, opened_at: expect.any(String) });
+    expect(item?.payload).toMatchObject({
+      id,
+      opening_float_cents: 10000,
+      opened_at: expect.any(String),
+    });
   });
 
   it('rejects a negative opening float', async () => {
@@ -232,12 +332,19 @@ describe('open_shift / close_shift / add_customer / record_tab_payment', () => {
   });
 
   it('enqueues close_shift and clears the local open shift', async () => {
-    await db.meta.put({ key: META.openShift, value: { id: 'shift-1', openedAt: new Date().toISOString(), openingFloatCents: 0 } });
+    await db.meta.put({
+      key: META.openShift,
+      value: { id: 'shift-1', openedAt: new Date().toISOString(), openingFloatCents: 0 },
+    });
     await enqueueCloseShift('shift-1', 40000, 'notes');
     expect(await db.meta.get(META.openShift)).toBeUndefined();
     const item = (await db.outbox.toArray())[0];
     expect(item?.type).toBe('close_shift');
-    expect(item?.payload).toMatchObject({ shift_id: 'shift-1', counted_cash_cents: 40000, notes: 'notes' });
+    expect(item?.payload).toMatchObject({
+      shift_id: 'shift-1',
+      counted_cash_cents: 40000,
+      notes: 'notes',
+    });
   });
 
   it('creates a customer locally and queues add_customer', async () => {
@@ -256,10 +363,20 @@ describe('open_shift / close_shift / add_customer / record_tab_payment', () => {
   });
 
   it('enqueues record_tab_payment without a customer row', async () => {
-    await enqueueRecordTabPayment({ customerId: 'cust-1', amountCents: 5000, method: 'cash', reference: 'ref' });
+    await enqueueRecordTabPayment({
+      customerId: 'cust-1',
+      amountCents: 5000,
+      method: 'cash',
+      reference: 'ref',
+    });
     const item = (await db.outbox.toArray())[0];
     expect(item?.type).toBe('record_tab_payment');
-    expect(item?.payload).toMatchObject({ customer_id: 'cust-1', amount_cents: 5000, method: 'cash', reference: 'ref' });
+    expect(item?.payload).toMatchObject({
+      customer_id: 'cust-1',
+      amount_cents: 5000,
+      method: 'cash',
+      reference: 'ref',
+    });
   });
 
   it('gives every tab payment its own id (idempotency key) so a retry cannot double-settle', async () => {
@@ -274,9 +391,10 @@ describe('open_shift / close_shift / add_customer / record_tab_payment', () => {
   });
 
   it('rejects tab as a settlement method', async () => {
-    // @ts-expect-error — 'tab' is intentionally not allowed for tab settlements
-    await expect(enqueueRecordTabPayment({ customerId: 'cust-1', amountCents: 5000, method: 'tab' }))
-      .rejects.toThrow(AppError);
+    await expect(
+      // @ts-expect-error — 'tab' is intentionally not allowed for tab settlements
+      enqueueRecordTabPayment({ customerId: 'cust-1', amountCents: 5000, method: 'tab' }),
+    ).rejects.toThrow(AppError);
   });
 });
 

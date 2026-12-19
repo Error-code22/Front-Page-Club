@@ -188,8 +188,7 @@ export type ValidatedOutboxPayload =
   | { type: 'record_tab_payment'; payload: RecordTabPaymentPayload };
 
 export type PayloadParseResult =
-  | { ok: true; value: ValidatedOutboxPayload }
-  | { ok: false; message: string };
+  { ok: true; value: ValidatedOutboxPayload } | { ok: false; message: string };
 
 function invalid(error: z.ZodError): PayloadParseResult {
   const issue = error.issues[0];

@@ -66,7 +66,9 @@ function emptyResult(configured: boolean): ChannelResult {
 /** Which optional channels have their environment configured. */
 export function channelConfig(): { push: boolean; email: boolean; sms: boolean } {
   return {
-    push: Boolean(envOrNull('VAPID_PUBLIC_KEY') && envOrNull('VAPID_PRIVATE_KEY') && envOrNull('VAPID_SUBJECT')),
+    push: Boolean(
+      envOrNull('VAPID_PUBLIC_KEY') && envOrNull('VAPID_PRIVATE_KEY') && envOrNull('VAPID_SUBJECT'),
+    ),
     email: Boolean(envOrNull('RESEND_API_KEY') && envOrNull('NOTIFY_FROM_EMAIL')),
     sms: Boolean(envOrNull('AT_USERNAME') && envOrNull('AT_API_KEY')),
   };
@@ -90,7 +92,8 @@ export async function sendPush(
   const subject = envOrNull('VAPID_SUBJECT');
   const configured = Boolean(publicKey && privateKey && subject);
   const result = emptyResult(configured);
-  if (!configured || !publicKey || !privateKey || !subject || recipientIds.length === 0) return result;
+  if (!configured || !publicKey || !privateKey || !subject || recipientIds.length === 0)
+    return result;
 
   try {
     webpush.setVapidDetails(subject, publicKey, privateKey);

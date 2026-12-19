@@ -72,7 +72,11 @@ function computeTotals(cart: CartState): CartTotals {
   };
 }
 
-let snap: CartStoreSnapshot = { cart: { ...EMPTY_CART }, held: [], totals: computeTotals({ ...EMPTY_CART }) };
+let snap: CartStoreSnapshot = {
+  cart: { ...EMPTY_CART },
+  held: [],
+  totals: computeTotals({ ...EMPTY_CART }),
+};
 const listeners = new Set<() => void>();
 function emit(): void {
   for (const fn of Array.from(listeners)) fn();
@@ -233,7 +237,9 @@ export async function toggleFavourite(productId: string): Promise<void> {
   await db.transaction('rw', db.meta, async () => {
     const row = await db.meta.get(favouriteProductsKey());
     const favs: string[] = Array.isArray(row?.value) ? row.value : [];
-    const next = favs.includes(productId) ? favs.filter((id) => id !== productId) : [...favs, productId];
+    const next = favs.includes(productId)
+      ? favs.filter((id) => id !== productId)
+      : [...favs, productId];
     await db.meta.put({ key: favouriteProductsKey(), value: next });
   });
 }

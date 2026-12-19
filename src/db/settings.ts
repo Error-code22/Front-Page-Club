@@ -69,11 +69,16 @@ export function settingsRowsToAppSettings(rows: readonly SettingRow[]): AppSetti
 }
 
 /** Convert an app-level settings patch into DB key/value rows. */
-export function appSettingsToRows(patch: Partial<AppSettings>): { key: SettingKey; value: JsonValue }[] {
+export function appSettingsToRows(
+  patch: Partial<AppSettings>,
+): { key: SettingKey; value: JsonValue }[] {
   const rows: { key: SettingKey; value: JsonValue }[] = [];
-  if (patch.clubName !== undefined) rows.push({ key: SETTING_KEYS.clubName, value: patch.clubName });
-  if (patch.currency !== undefined) rows.push({ key: SETTING_KEYS.currency, value: patch.currency });
-  if (patch.timezone !== undefined) rows.push({ key: SETTING_KEYS.timezone, value: patch.timezone });
+  if (patch.clubName !== undefined)
+    rows.push({ key: SETTING_KEYS.clubName, value: patch.clubName });
+  if (patch.currency !== undefined)
+    rows.push({ key: SETTING_KEYS.currency, value: patch.currency });
+  if (patch.timezone !== undefined)
+    rows.push({ key: SETTING_KEYS.timezone, value: patch.timezone });
   if (patch.receiptFooter !== undefined) {
     rows.push({ key: SETTING_KEYS.receiptFooter, value: patch.receiptFooter });
   }

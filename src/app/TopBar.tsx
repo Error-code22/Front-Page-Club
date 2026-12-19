@@ -56,11 +56,16 @@ function SyncPill(): JSX.Element {
     >
       {icon}
       <span>{label}</span>
-      {online && !syncing && failedCount === 0 && pendingCount === 0 && unsyncedSalesCount === 0 && lastSyncAt && (
-        <span className="hidden md:inline text-[11px] font-normal opacity-80">
-          · {timeAgo(lastSyncAt)}
-        </span>
-      )}
+      {online &&
+        !syncing &&
+        failedCount === 0 &&
+        pendingCount === 0 &&
+        unsyncedSalesCount === 0 &&
+        lastSyncAt && (
+          <span className="hidden md:inline text-[11px] font-normal opacity-80">
+            · {timeAgo(lastSyncAt)}
+          </span>
+        )}
     </Link>
   );
 }

@@ -47,7 +47,10 @@ export function localSaleToReceipt(sale: LocalSale, ctx: ReceiptMappingContext):
   };
 }
 
-export function serverReceiptToReceipt(result: ReceiptResult, ctx: ReceiptMappingContext): ReceiptData {
+export function serverReceiptToReceipt(
+  result: ReceiptResult,
+  ctx: ReceiptMappingContext,
+): ReceiptData {
   return {
     saleId: result.id,
     localRef: null,

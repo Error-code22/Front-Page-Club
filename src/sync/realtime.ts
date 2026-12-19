@@ -81,10 +81,8 @@ export function startRealtime(): void {
 
       let next = supabase
         .channel(CHANNEL_NAME)
-        .on(
-          'postgres_changes',
-          { event: '*', schema: 'public', table: 'stock_levels' },
-          () => scheduleRefresh('stock_levels'),
+        .on('postgres_changes', { event: '*', schema: 'public', table: 'stock_levels' }, () =>
+          scheduleRefresh('stock_levels'),
         )
         .on('postgres_changes', { event: '*', schema: 'public', table: 'products' }, () =>
           scheduleRefresh('products'),

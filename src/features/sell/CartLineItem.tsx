@@ -19,29 +19,45 @@ export const CartLineItem = memo(function CartLineItem({
   availableQty,
 }: CartLineItemProps): JSX.Element {
   const stockBadge = line.trackStock
-    ? availableQty === undefined ? '—'
-    : availableQty <= 0 ? 'Out'
-    : availableQty <= 5 ? 'Low'
-    : 'Ok'
+    ? availableQty === undefined
+      ? '—'
+      : availableQty <= 0
+        ? 'Out'
+        : availableQty <= 5
+          ? 'Low'
+          : 'Ok'
     : '—';
   const stockColor = line.trackStock
-    ? availableQty === undefined ? 'gray'
-    : availableQty <= 0 ? 'red'
-    : availableQty <= 5 ? 'amber'
-    : 'green'
+    ? availableQty === undefined
+      ? 'gray'
+      : availableQty <= 0
+        ? 'red'
+        : availableQty <= 5
+          ? 'amber'
+          : 'green'
     : 'gray';
 
-  const handleDec = useCallback(() => onQuantityChange(line.productId, line.quantity - 1), [line.productId, line.quantity, onQuantityChange]);
-  const handleInc = useCallback(() => onQuantityChange(line.productId, line.quantity + 1), [line.productId, line.quantity, onQuantityChange]);
+  const handleDec = useCallback(
+    () => onQuantityChange(line.productId, line.quantity - 1),
+    [line.productId, line.quantity, onQuantityChange],
+  );
+  const handleInc = useCallback(
+    () => onQuantityChange(line.productId, line.quantity + 1),
+    [line.productId, line.quantity, onQuantityChange],
+  );
 
   return (
     <div className="flex items-center gap-3 border-b border-white/10 py-3 last:border-0">
       <div className="flex-1 min-w-0">
         <div className="flex items-baseline gap-1">
           <span className="font-semibold text-fg truncate">{line.name}</span>
-          <Badge color={stockColor} size="sm">{stockBadge}</Badge>
+          <Badge color={stockColor} size="sm">
+            {stockBadge}
+          </Badge>
         </div>
-        <div className="text-sm text-muted">{line.unit} • {formatKES(line.unitPriceCents)} ea.</div>
+        <div className="text-sm text-muted">
+          {line.unit} • {formatKES(line.unitPriceCents)} ea.
+        </div>
       </div>
       <div className="flex items-center gap-2">
         <IconButton label="Decrease" variant="ghost" size="sm" icon="−" onClick={handleDec} />
@@ -53,8 +69,16 @@ export const CartLineItem = memo(function CartLineItem({
           {line.quantity}
         </button>
         <IconButton label="Increase" variant="ghost" size="sm" icon="+" onClick={handleInc} />
-        <span className="num font-bold text-fg">{formatKES(line.unitPriceCents * line.quantity)}</span>
-        <IconButton label="Remove" variant="danger" size="sm" icon="✕" onClick={() => onRemove(line.productId)} />
+        <span className="num font-bold text-fg">
+          {formatKES(line.unitPriceCents * line.quantity)}
+        </span>
+        <IconButton
+          label="Remove"
+          variant="danger"
+          size="sm"
+          icon="✕"
+          onClick={() => onRemove(line.productId)}
+        />
       </div>
     </div>
   );

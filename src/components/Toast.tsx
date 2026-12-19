@@ -43,12 +43,18 @@ function variantBg(variant: ToastVariant) {
 export function ToastProvider({ children }: { children: React.ReactNode }): JSX.Element {
   const [toasts, setToasts] = useState<ToastItem[]>([]);
 
-  const addToastInternal = useCallback((item: Omit<ToastItem, 'id'>) => {
-    const id = typeof crypto.randomUUID === 'function' ? crypto.randomUUID() : String(Date.now() + Math.random());
-    const next = [...toasts, { ...item, id }].slice(-5);
-    setToasts(next);
-    return id;
-  }, [toasts]);
+  const addToastInternal = useCallback(
+    (item: Omit<ToastItem, 'id'>) => {
+      const id =
+        typeof crypto.randomUUID === 'function'
+          ? crypto.randomUUID()
+          : String(Date.now() + Math.random());
+      const next = [...toasts, { ...item, id }].slice(-5);
+      setToasts(next);
+      return id;
+    },
+    [toasts],
+  );
 
   const removeToast = useCallback((id: string) => {
     setToasts((current) => current.filter((t) => t.id !== id));
@@ -57,16 +63,14 @@ export function ToastProvider({ children }: { children: React.ReactNode }): JSX.
   const addToast = useCallback(
     (item: Omit<ToastItem, 'id'>) => {
       const id = addToastInternal(item);
-      const duration = item.variant === 'error' ? ERROR_DURATION : item.durationMs ?? DEFAULT_DURATION;
+      const duration =
+        item.variant === 'error' ? ERROR_DURATION : (item.durationMs ?? DEFAULT_DURATION);
       setTimeout(() => removeToast(id), duration);
     },
     [addToastInternal, removeToast],
   );
 
-  const value = useMemo(
-    () => ({ toasts, addToast, removeToast }),
-    [toasts, addToast, removeToast],
-  );
+  const value = useMemo(() => ({ toasts, addToast, removeToast }), [toasts, addToast, removeToast]);
 
   return (
     <ToastContext.Provider value={value}>
@@ -86,10 +90,18 @@ export function ToastProvider({ children }: { children: React.ReactNode }): JSX.
               onClick={() => removeToast(t.id)}
             >
               <div className="flex-shrink-0 mt-1">
-                {t.variant === 'success' ? '✔' : t.variant === 'error' ? '✖' : t.variant === 'warning' ? '⚠' : 'ℹ'}
+                {t.variant === 'success'
+                  ? '✔'
+                  : t.variant === 'error'
+                    ? '✖'
+                    : t.variant === 'warning'
+                      ? '⚠'
+                      : 'ℹ'}
               </div>
               <div className="text-sm leading-none">
-                <span className={t.variant === 'error' ? 'text-danger' : 'text-fg'}>{t.message}</span>
+                <span className={t.variant === 'error' ? 'text-danger' : 'text-fg'}>
+                  {t.message}
+                </span>
               </div>
             </div>,
             document.body,
@@ -112,9 +124,18 @@ export function useToast(): ToastApi {
     },
     [ctx],
   );
-  const success = useCallback((message: string) => ctx.addToast({ message, variant: 'success' }), [ctx]);
-  const error = useCallback((message: string) => ctx.addToast({ message, variant: 'error' }), [ctx]);
+  const success = useCallback(
+    (message: string) => ctx.addToast({ message, variant: 'success' }),
+    [ctx],
+  );
+  const error = useCallback(
+    (message: string) => ctx.addToast({ message, variant: 'error' }),
+    [ctx],
+  );
   const info = useCallback((message: string) => ctx.addToast({ message, variant: 'info' }), [ctx]);
-  const warning = useCallback((message: string) => ctx.addToast({ message, variant: 'warning' }), [ctx]);
+  const warning = useCallback(
+    (message: string) => ctx.addToast({ message, variant: 'warning' }),
+    [ctx],
+  );
   return { show, success, error, info, warning };
 }

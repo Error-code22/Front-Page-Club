@@ -133,10 +133,7 @@ async function fetchAllRows<S extends ZodTypeAny>(
   table: 'categories' | 'customers' | 'settings',
   schema: S,
 ): Promise<ZodInfer<S>[]> {
-  const { data, error } = await withTimeout(
-    supabase.from(table).select('*'),
-    REQUEST_TIMEOUT_MS,
-  );
+  const { data, error } = await withTimeout(supabase.from(table).select('*'), REQUEST_TIMEOUT_MS);
   if (error) throw error;
   return parseRows(schema, data);
 }

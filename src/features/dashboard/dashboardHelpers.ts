@@ -102,15 +102,31 @@ function aggregateByProduct(products: readonly ProductPerformanceRow[]): Product
   return [...byId.values()];
 }
 
-export function topProductsByUnits(products: readonly ProductPerformanceRow[], limit = 10): ProductPerformanceRow[] {
+export function topProductsByUnits(
+  products: readonly ProductPerformanceRow[],
+  limit = 10,
+): ProductPerformanceRow[] {
   return aggregateByProduct(products)
-    .sort((a, b) => b.units_sold - a.units_sold || b.revenue - a.revenue || b.product_name.localeCompare(a.product_name))
+    .sort(
+      (a, b) =>
+        b.units_sold - a.units_sold ||
+        b.revenue - a.revenue ||
+        b.product_name.localeCompare(a.product_name),
+    )
     .slice(0, limit);
 }
 
-export function topProductsByRevenue(products: readonly ProductPerformanceRow[], limit = 10): ProductPerformanceRow[] {
+export function topProductsByRevenue(
+  products: readonly ProductPerformanceRow[],
+  limit = 10,
+): ProductPerformanceRow[] {
   return aggregateByProduct(products)
-    .sort((a, b) => b.revenue - a.revenue || b.units_sold - a.units_sold || b.product_name.localeCompare(a.product_name))
+    .sort(
+      (a, b) =>
+        b.revenue - a.revenue ||
+        b.units_sold - a.units_sold ||
+        b.product_name.localeCompare(a.product_name),
+    )
     .slice(0, limit);
 }
 
@@ -129,8 +145,18 @@ export function computeStaffPerformance(rows: readonly SaleAggregateRow[]): Staf
     }
   }
   return [...byId.entries()]
-    .map(([cashierId, { name, salesCount, revenueCents }]) => ({ cashierId, cashierName: name, salesCount, revenueCents }))
-    .sort((a, b) => b.revenueCents - a.revenueCents || b.salesCount - a.salesCount || a.cashierName.localeCompare(b.cashierName));
+    .map(([cashierId, { name, salesCount, revenueCents }]) => ({
+      cashierId,
+      cashierName: name,
+      salesCount,
+      revenueCents,
+    }))
+    .sort(
+      (a, b) =>
+        b.revenueCents - a.revenueCents ||
+        b.salesCount - a.salesCount ||
+        a.cashierName.localeCompare(b.cashierName),
+    );
 }
 
 export function computeVoidsByUser(rows: readonly SaleAggregateRow[]): VoidByUser[] {
@@ -150,5 +176,8 @@ export function computeVoidsByUser(rows: readonly SaleAggregateRow[]): VoidByUse
   }
   return [...byId.entries()]
     .map(([userId, { name, count, valueCents }]) => ({ userId, userName: name, count, valueCents }))
-    .sort((a, b) => b.valueCents - a.valueCents || b.count - a.count || a.userName.localeCompare(b.userName));
+    .sort(
+      (a, b) =>
+        b.valueCents - a.valueCents || b.count - a.count || a.userName.localeCompare(b.userName),
+    );
 }

@@ -17,7 +17,10 @@ export function escapeCsv(value: unknown): string {
 }
 
 /** Build CSV text: one header row, then one row per record. */
-export function buildCsv(headers: readonly string[], rows: readonly Record<string, unknown>[]): string {
+export function buildCsv(
+  headers: readonly string[],
+  rows: readonly Record<string, unknown>[],
+): string {
   const lines: string[] = [headers.map(escapeCsv).join(',')];
   for (const row of rows) {
     lines.push(headers.map((header) => escapeCsv(row[header])).join(','));
@@ -78,7 +81,9 @@ export function salesByMethodRows(methods: readonly SalesByMethodRow[]): Record<
 }
 
 /** Rows for the product performance CSV (top 10 by revenue). */
-export function productPerformanceRows(products: readonly ProductPerformanceRow[]): Record<string, unknown>[] {
+export function productPerformanceRows(
+  products: readonly ProductPerformanceRow[],
+): Record<string, unknown>[] {
   return topProductsByRevenue(products).map((p) => ({
     Product: p.product_name,
     'Units sold': p.units_sold,

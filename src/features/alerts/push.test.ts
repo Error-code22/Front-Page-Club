@@ -19,9 +19,7 @@ vi.mock('@/lib/env', () => ({ env: envMock }));
 const upsertMock = vi.fn().mockResolvedValue({ error: null });
 const eqMock = vi.fn().mockResolvedValue({ error: null });
 const updateMock = vi.fn().mockReturnValue({ eq: eqMock });
-const fromMock = vi.hoisted(() =>
-  vi.fn(() => ({ upsert: upsertMock, update: updateMock })),
-);
+const fromMock = vi.hoisted(() => vi.fn(() => ({ upsert: upsertMock, update: updateMock })));
 vi.mock('@/lib/supabase', () => ({ supabase: { from: fromMock } }));
 
 const pushManagerMock = vi.hoisted(() => ({
@@ -170,9 +168,7 @@ describe('subscribeToPush', () => {
     vi.spyOn(pushManagerMock, 'subscribe');
     pushManagerMock.subscribe.mockImplementation((options) => {
       expect(options.userVisibleOnly).toBe(true);
-      expect(Array.from(options.applicationServerKey as Uint8Array)).toEqual(
-        Array.from(expected),
-      );
+      expect(Array.from(options.applicationServerKey as Uint8Array)).toEqual(Array.from(expected));
       return Promise.resolve({} as PushSubscription);
     });
     await subscribeToPush('AQID');

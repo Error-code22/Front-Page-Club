@@ -47,22 +47,28 @@ describe('receiptToText', () => {
   });
 
   it('shows discount and voided status', () => {
-    const text = receiptToText(baseData({
-      discountCents: 5000,
-      totalCents: 60000,
-      status: 'voided',
-      voidReason: 'Customer changed mind',
-    }));
+    const text = receiptToText(
+      baseData({
+        discountCents: 5000,
+        totalCents: 60000,
+        status: 'voided',
+        voidReason: 'Customer changed mind',
+      }),
+    );
     expect(text).toContain('Discount');
     expect(text).toContain('VOIDED');
     expect(text).toContain('Customer changed mind');
   });
 
   it('renders M-Pesa payment with reference', () => {
-    const text = receiptToText(baseData({
-      payments: [{ method: 'mpesa', amountCents: 65000, reference: 'MP123ABC', status: 'pending' }],
-      changeCents: 0,
-    }));
+    const text = receiptToText(
+      baseData({
+        payments: [
+          { method: 'mpesa', amountCents: 65000, reference: 'MP123ABC', status: 'pending' },
+        ],
+        changeCents: 0,
+      }),
+    );
     expect(text).toContain('M-Pesa');
     expect(text).toContain('MP123ABC');
     expect(text).toContain('[pending]');
