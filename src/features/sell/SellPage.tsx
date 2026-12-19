@@ -110,19 +110,21 @@ export function SellPage(): JSX.Element {
       <div className="flex-1 overflow-y-auto p-3 sm:p-4">
         <PageHeader title="Sell" subtitle={cart.lines.length > 0 ? formatKES(totals.totalCents) + ' total in cart' : undefined} />
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-4">
-          <div className="lg:col-span-7">
+          <div className={`lg:col-span-${cart.lines.length > 0 ? 7 : 12}`}>
             <ProductGrid
               onAdd={handleAdd}
               onToggleFavourite={toggleFavourite}
             />
           </div>
-          <div className="lg:col-span-5 flex h-full flex-col">
-            <CartSheet
-              open={cart.lines.length > 0}
-              onClose={() => clearCart()}
-              onCharge={handleCharge}
-            />
-          </div>
+          {cart.lines.length > 0 && (
+            <div className="lg:col-span-5 flex h-full flex-col">
+              <CartSheet
+                open
+                onClose={() => clearCart()}
+                onCharge={handleCharge}
+              />
+            </div>
+          )}
         </div>
       </div>
       {phase === 'success' && sale && (
