@@ -89,6 +89,29 @@ Open **http://localhost:5173** and log in with the owner account.
 
 ---
 
+## 7.5. Alert Delivery & Sweep Cron (Optional but Recommended)
+
+`notify-owners` sends low-stock alerts by push/email/SMS. It is called two ways:
+
+1. **Webhook** — Supabase Database Webhook on `INSERT` into `public.alerts` (header `x-webhook-secret`).
+2. **Sweep** — `POST { "mode": "sweep" }` with the same header. It retries any alert where
+   `processed_at IS NULL`; alerts older than 24h are marked processed without sending.
+
+An alert is marked processed only when a channel actually delivered, when no channel is configured,
+or when no recipient is reachable. A failed recipient lookup or a failed delivery leaves
+`processed_at` NULL so the sweep retries it.
+
+**Run the sweep every 5 minutes** (template: `supabase/migrations/003_alert_sweep_cron.sql`):
+
+1. Deploy `notify-owners` (see `supabase/functions/README.md`).
+2. Enable `pg_cron` and `pg_net` in **Database → Extensions**.
+3. Open `supabase/migrations/003_alert_sweep_cron.sql`, replace `<PROJECT_REF>` and
+   `<WEBHOOK_SECRET>` with your project ref and secret (never commit real values), and run it in
+   the **SQL Editor**.
+4. Verify: `select jobid, jobname, schedule, active from cron.job where jobname = 'notify-owners-sweep';`
+
+---
+
 ## 8. Environment Variables Reference
 
 | Variable | Required | Description |

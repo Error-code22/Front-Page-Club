@@ -4,16 +4,34 @@
 // (header x-webhook-secret must equal WEBHOOK_SECRET) or manually with
 // { "mode": "sweep" } to process every alert where processed_at is null.
 //
-// Idempotent: an alert that already has processed_at is skipped. processed_at is
-// set after the delivery attempt, even when some channels fail.
+// Idempotent: an alert that already has processed_at is skipped. processed_at
+// is set ONLY when at least one channel delivered, when no channel is
+// configured, or when no recipient is reachable on any configured channel
+// (nothing to do). If the recipient query fails or every attempted delivery
+// fails, processed_at stays NULL so a later sweep retries.
+// In sweep mode, alerts older than 24h are marked processed without sending to
+// stop infinite retries.
+//
+// Commit with:
+//   git add supabase/functions/notify-owners && git commit -m "Updating edge function"
+//   supabase functions deploy notify-owners
 
 import type { SupabaseClient } from 'jsr:@supabase/supabase-js@2';
 import { handleOptions, jsonResponse } from '../_shared/cors.ts';
 import { createAdminClient } from '../_shared/supabase.ts';
-import { sendEmail, sendPush, sendSms, type Recipient } from './channels.ts';
+import {
+  channelConfig,
+  hasAnyChannelConfigured,
+  sendEmail,
+  sendPush,
+  sendSms,
+  type ChannelResult,
+  type Recipient,
+} from './channels.ts';
 
 const UUID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const SWEEP_LIMIT = 100;
+const SWEEP_MAX_AGE_MS = 24 * 60 * 60 * 1000;
 
 interface AlertRow {
   id: string;
@@ -92,10 +110,22 @@ async function loadRecipients(admin: SupabaseClient): Promise<Recipient[]> {
     .eq('notify_low_stock', true);
 
   if (error) {
+    // Do NOT treat a failed lookup as "no recipients": that would mark the
+    // alert processed and silently lose it. Throwing leaves processed_at NULL.
     console.error('[notify-owners] recipient query failed', { status: error.code ?? 'unknown' });
-    return [];
+    throw new Error('recipient query failed');
   }
   return (data ?? []) as Recipient[];
+}
+
+/** Run a channel safely: a thrown error counts as one failed delivery attempt. */
+async function runChannel(sender: () => Promise<ChannelResult>): Promise<ChannelResult> {
+  try {
+    return await sender();
+  } catch (err) {
+    console.error('[notify-owners] channel threw', { error: errorName(err) });
+    return { configured: true, attempted: 1, delivered: 0, failed: 1 };
+  }
 }
 
 async function markProcessed(admin: SupabaseClient, alertId: string): Promise<void> {
@@ -147,19 +177,56 @@ async function processAlert(admin: SupabaseClient, alertId: string): Promise<boo
       tag: `alert-${alert.id}`,
     };
 
-    await sendPush(admin, alert.id, content, recipients.map((recipient) => recipient.id));
-    await sendEmail(alert.id, recipients, message);
-    await sendSms(alert.id, recipients, message);
+    const anyConfigured = hasAnyChannelConfigured();
+    const results: ChannelResult[] = [];
 
+    if (anyConfigured) {
+      const config = channelConfig();
+      results.push(
+        await runChannel(() =>
+          sendPush(admin, alert.id, content, recipients.map((recipient) => recipient.id))
+        ),
+        await runChannel(() => sendEmail(alert.id, recipients, message)),
+        await runChannel(() => sendSms(alert.id, recipients, message)),
+      );
+      const summary = results.reduce(
+        (acc, r) => ({
+          attempted: acc.attempted + r.attempted,
+          delivered: acc.delivered + r.delivered,
+          failed: acc.failed + r.failed,
+        }),
+        { attempted: 0, delivered: 0, failed: 0 },
+      );
+
+      // Mark processed ONLY when at least one channel delivered, or when no
+      // recipient had any reachable address on a configured channel (nothing
+      // to do). Otherwise leave processed_at NULL for a later sweep to retry.
+      const nothingToDo = summary.attempted === 0 && summary.failed === 0;
+      if (summary.delivered > 0 || nothingToDo) {
+        await markProcessed(admin, alert.id);
+        return true;
+      }
+
+      console.error('[notify-owners] delivery not confirmed; leaving alert for retry', {
+        alertId: alert.id,
+        configured: config,
+        attempted: summary.attempted,
+        delivered: summary.delivered,
+        failed: summary.failed,
+      });
+      return false;
+    }
+
+    // No delivery channel configured at all (nothing to do).
     await markProcessed(admin, alert.id);
     return true;
   } catch (err) {
     // Sanitised: name only, never a message that could contain row values.
+    // Do NOT mark processed: the alert must survive for a later sweep retry.
     console.error('[notify-owners] alert processing failed', {
       alertId,
       error: errorName(err),
     });
-    await markProcessed(admin, alertId);
     return false;
   }
 }
@@ -193,12 +260,13 @@ Deno.serve(async (req: Request): Promise<Response> => {
   }
 
   let alertIds: string[];
+  let expiredIds: string[] = [];
   if (parsed.kind === 'webhook') {
     alertIds = [parsed.alertId];
   } else {
     const { data, error } = await admin
       .from('alerts')
-      .select('id')
+      .select('id, created_at')
       .is('processed_at', null)
       .order('created_at', { ascending: true })
       .limit(SWEEP_LIMIT);
@@ -208,11 +276,27 @@ Deno.serve(async (req: Request): Promise<Response> => {
       return jsonResponse({ error: 'Could not load pending alerts.' }, 500);
     }
 
-    const rows = (data ?? []) as { id: string }[];
-    alertIds = rows.map((row) => row.id).filter((id) => UUID_PATTERN.test(id));
+    const rows = (data ?? []) as { id: string; created_at: string }[];
+    const now = Date.now();
+    alertIds = [];
+    for (const row of rows) {
+      if (!UUID_PATTERN.test(row.id)) continue;
+      const createdAt = Date.parse(row.created_at);
+      if (Number.isFinite(createdAt) && now - createdAt > SWEEP_MAX_AGE_MS) {
+        // Too old to keep retrying: give up without sending.
+        expiredIds.push(row.id);
+        continue;
+      }
+      alertIds.push(row.id);
+    }
   }
 
   let processed = 0;
+  let expired = 0;
+  for (const alertId of expiredIds) {
+    await markProcessed(admin, alertId);
+    expired += 1;
+  }
   for (const alertId of alertIds) {
     try {
       const didProcess = await processAlert(admin, alertId);
@@ -225,5 +309,5 @@ Deno.serve(async (req: Request): Promise<Response> => {
     }
   }
 
-  return jsonResponse({ ok: true, processed }, 200);
+  return jsonResponse({ ok: true, processed, expired }, 200);
 });
