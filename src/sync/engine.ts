@@ -122,10 +122,14 @@ async function handleSuccess(
 
 /**
  * Process the outbox once, FIFO. Resets stale `sending` items first.
+ * `ignoreBackoff` is used when the person taps "Sync now" or the connection just
+ * came back: waiting out a 5-minute retry timer then would just look broken.
  * A retryable failure stops the cycle; permanent failures are recorded and
  * the cycle continues. Never throws.
  */
-export async function processOutboxOnce(): Promise<ProcessOutboxResult> {
+export async function processOutboxOnce(
+  options: { ignoreBackoff?: boolean } = {},
+): Promise<ProcessOutboxResult> {
   if (cycleRunning) return { processed: 0, failed: 0, stoppedByError: false };
   if (!isOnline()) return { processed: 0, failed: 0, stoppedByError: false };
 
@@ -142,7 +146,8 @@ export async function processOutboxOnce(): Promise<ProcessOutboxResult> {
 
     const now = nowIso();
     const pending = (await db.outbox.toArray()).filter(
-      (item) => item.status === 'pending' && item.nextAttemptAt <= now,
+      (item) =>
+        item.status === 'pending' && (options.ignoreBackoff === true || item.nextAttemptAt <= now),
     );
     pending.sort((a, b) => {
       if (a.createdAt !== b.createdAt) return a.createdAt < b.createdAt ? -1 : 1;
@@ -213,7 +218,7 @@ async function hasPendingOutbox(): Promise<boolean> {
 }
 
 const onOnline = (): void => {
-  void processOutboxOnce();
+  void processOutboxOnce({ ignoreBackoff: true });
   startRealtime();
   void pullAll();
 };
@@ -221,7 +226,7 @@ const onOnline = (): void => {
 const onVisibilityChange = (): void => {
   if (typeof document === 'undefined') return;
   if (document.visibilityState !== 'visible' || !isOnline()) return;
-  void processOutboxOnce();
+  void processOutboxOnce({ ignoreBackoff: true });
   void pullAll();
 };
 
@@ -299,7 +304,7 @@ export function stopSync(): void {
 export async function syncNow(): Promise<SyncNowResult> {
   if (!isOnline()) return { ok: false, error: 'You are offline.' };
   try {
-    const result = await processOutboxOnce();
+    const result = await processOutboxOnce({ ignoreBackoff: true });
     try {
       await pullAll();
     } catch {

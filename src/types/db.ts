@@ -372,7 +372,7 @@ export interface CloseShiftResult {
   variance: number;
 }
 
-/** `record_tab_payment(p_customer_id, p_amount, p_method, p_reference)` return. */
+/** `record_tab_payment(p_customer_id, p_amount, p_method, p_reference, p_id)` return. */
 export interface RecordTabPaymentResult {
   id: string;
 }

@@ -90,6 +90,8 @@ export const addCustomerSchema = z.object({
 });
 
 export const recordTabPaymentSchema = z.object({
+  // optional so items queued before this field existed still validate
+  id: z.string().min(1).optional(),
   customer_id: z.string().min(1),
   amount_cents: z.number().int().positive(),
   method: z.enum(['cash', 'mpesa', 'card']),

@@ -262,6 +262,17 @@ describe('open_shift / close_shift / add_customer / record_tab_payment', () => {
     expect(item?.payload).toMatchObject({ customer_id: 'cust-1', amount_cents: 5000, method: 'cash', reference: 'ref' });
   });
 
+  it('gives every tab payment its own id (idempotency key) so a retry cannot double-settle', async () => {
+    await enqueueRecordTabPayment({ customerId: 'cust-1', amountCents: 5000, method: 'cash' });
+    await enqueueRecordTabPayment({ customerId: 'cust-1', amountCents: 5000, method: 'cash' });
+    const [a, b] = await db.outbox.toArray();
+    const idA = (a?.payload as { id?: string }).id;
+    const idB = (b?.payload as { id?: string }).id;
+    expect(idA).toBeTruthy();
+    expect(idB).toBeTruthy();
+    expect(idA).not.toBe(idB);
+  });
+
   it('rejects tab as a settlement method', async () => {
     // @ts-expect-error — 'tab' is intentionally not allowed for tab settlements
     await expect(enqueueRecordTabPayment({ customerId: 'cust-1', amountCents: 5000, method: 'tab' }))

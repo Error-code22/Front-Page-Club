@@ -322,6 +322,7 @@ export async function enqueueRecordTabPayment(input: {
   const profile = await getCachedProfile();
   const at = nowIso();
   const payload: RecordTabPaymentPayload = {
+    id: uuid(),
     customer_id: input.customerId.trim(),
     amount_cents: input.amountCents,
     method: input.method,

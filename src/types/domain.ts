@@ -120,6 +120,8 @@ export interface AddCustomerPayload {
 }
 
 export interface RecordTabPaymentPayload {
+  /** Client-generated id = idempotency key (a retry can never settle the tab twice). */
+  id?: string;
   customer_id: string;
   amount_cents: number;
   method: 'cash' | 'mpesa' | 'card';

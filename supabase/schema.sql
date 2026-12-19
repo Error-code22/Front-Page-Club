@@ -382,6 +382,7 @@ create table public.sales (
   subtotal    numeric(12,2) not null check (subtotal >= 0),
   discount    numeric(12,2) not null default 0 check (discount >= 0),
   total       numeric(12,2) not null check (total >= 0),
+  payment_difference numeric(12,2) not null default 0,         -- money collected minus server total (non-zero = flagged)
   notes       text,
   sold_at     timestamptz not null default now(),              -- when it really happened (may be offline time)
   synced_at   timestamptz not null default now(),              -- when the server received it
@@ -468,6 +469,8 @@ create index payments_created_idx  on public.payments (created_at desc);
 --   "payments": [ { "method": "cash", "amount": 600, "tendered": 1000 } ]
 -- }
 -- Prices are ALWAYS decided by the server (price in force at sold_at); the client cannot set them.
+-- If the money collected differs from the server total, the sale is still saved and the
+-- difference is stored in sales.payment_difference (+ audit entry) so it can be reviewed.
 create or replace function public.create_sale(p_sale jsonb)
 returns jsonb
 language plpgsql security definer set search_path = public as $$
@@ -486,6 +489,7 @@ declare
   v_discount  numeric(12,2) := 0;
   v_total     numeric(12,2);
   v_pay_sum   numeric(12,2) := 0;
+  v_diff      numeric(12,2) := 0;
   v_amount    numeric(12,2);
   v_method    public.payment_method;
   v_status    public.payment_status;
@@ -553,9 +557,13 @@ begin
     end if;
     v_pay_sum := v_pay_sum + v_amount;
   end loop;
-  if v_pay_sum <> v_total then
-    raise exception 'payments (%) must equal the sale total (%)', v_pay_sum, v_total;
+  -- The money was already collected, so a sale must never be rejected just because the totals
+  -- differ (e.g. an owner changed a price while this tablet was offline). We record what was
+  -- really paid, store the difference on the sale, and flag it in the audit log.
+  if v_total > 0 and v_pay_sum <= 0 then
+    raise exception 'payments are required';
   end if;
+  v_diff := v_pay_sum - v_total;
 
   v_customer := nullif(p_sale->>'customer_id', '')::uuid;
   v_shift    := nullif(p_sale->>'shift_id', '')::uuid;
@@ -567,9 +575,9 @@ begin
   end if;
 
   insert into public.sales (id, device_id, local_ref, shift_id, cashier_id, customer_id,
-                            subtotal, discount, total, notes, sold_at)
+                            subtotal, discount, total, payment_difference, notes, sold_at)
   values (v_id, p_sale->>'device_id', p_sale->>'local_ref', v_shift, v_uid, v_customer,
-          v_subtotal, v_discount, v_total, p_sale->>'notes', v_sold_at)
+          v_subtotal, v_discount, v_total, v_diff, p_sale->>'notes', v_sold_at)
   returning receipt_no into v_receipt;
 
   -- pass 2: write items + stock movements
@@ -605,6 +613,12 @@ begin
             v_method, (v_pay->>'amount')::numeric, nullif(v_pay->>'tendered', '')::numeric,
             v_status, v_ref, nullif(v_pay->>'mpesa_phone', ''));
   end loop;
+
+  if v_diff <> 0 then
+    perform public.write_audit('sale_payment_mismatch', 'sale', v_id::text,
+                               jsonb_build_object('server_total', v_total, 'collected', v_pay_sum,
+                                                  'difference', v_diff, 'receipt_no', v_receipt));
+  end if;
 
   if v_discount > 0 then
     perform public.write_audit('sale_discount', 'sale', v_id::text,
@@ -822,7 +836,10 @@ begin
     raise exception 'only the cashier who opened the shift (or a manager) can close it';
   end if;
   if v_shift.closed_at is not null then
-    raise exception 'shift is already closed';
+    -- retry after a lost response: return what was already stored
+    return jsonb_build_object('id', p_shift_id, 'expected_cash', v_shift.expected_cash,
+                              'counted_cash', v_shift.counted_cash, 'variance', v_shift.variance,
+                              'duplicate', true);
   end if;
   if p_counted_cash is null or p_counted_cash < 0 then
     raise exception 'counted cash must be zero or more';
@@ -852,15 +869,20 @@ end $$;
 
 -- record_tab_payment — a customer pays off (part of) their tab.
 create or replace function public.record_tab_payment(
-  p_customer_id uuid, p_amount numeric, p_method public.payment_method, p_reference text default null)
+  p_customer_id uuid, p_amount numeric, p_method public.payment_method,
+  p_reference text default null, p_id uuid default null)
 returns jsonb
 language plpgsql security definer set search_path = public as $$
 declare
-  v_id uuid;
+  v_id  uuid;
   v_ref text := nullif(trim(coalesce(p_reference, '')), '');
 begin
   if not public.is_staff() then
     raise exception 'not authorised';
+  end if;
+  -- idempotent: the client sends its own id, so a retry cannot settle the tab twice
+  if p_id is not null and exists (select 1 from public.payments where id = p_id) then
+    return jsonb_build_object('id', p_id, 'duplicate', true);
   end if;
   if p_method = 'tab' then
     raise exception 'cannot settle a tab with a tab';
@@ -868,13 +890,13 @@ begin
   if p_amount is null or p_amount <= 0 then
     raise exception 'amount must be positive';
   end if;
-  insert into public.payments (kind, customer_id, method, amount, status, reference)
-  values ('tab_settlement', p_customer_id, p_method, p_amount,
+  insert into public.payments (id, kind, customer_id, method, amount, status, reference)
+  values (coalesce(p_id, gen_random_uuid()), 'tab_settlement', p_customer_id, p_method, p_amount,
           case when p_method = 'mpesa' and v_ref is null then 'pending'::public.payment_status
                else 'confirmed'::public.payment_status end,
           v_ref)
   returning id into v_id;
-  return jsonb_build_object('id', v_id);
+  return jsonb_build_object('id', v_id, 'duplicate', false);
 end $$;
 
 -- get_customer_balances — who owes what (staff can see; payments table itself is manager-only)

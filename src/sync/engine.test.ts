@@ -196,6 +196,23 @@ describe('processOutboxOnce', () => {
     expect(rpcMock).toHaveBeenCalledTimes(1);
   });
 
+  it('skips items still inside their backoff window, unless ignoreBackoff is set', async () => {
+    const id = await insertItem({ createdAt: pastIso(30) });
+    await db.outbox.update(id, {
+      attempts: 3,
+      nextAttemptAt: new Date(Date.now() + 5 * 60 * 1000).toISOString(),
+    });
+
+    const normal = await processOutboxOnce();
+    expect(normal.processed).toBe(0);
+    expect(rpcMock).not.toHaveBeenCalled();
+
+    const forced = await processOutboxOnce({ ignoreBackoff: true });
+    expect(forced.processed).toBe(1);
+    expect(rpcMock).toHaveBeenCalledTimes(1);
+    expect(await db.outbox.get(id)).toBeUndefined();
+  });
+
   it('a permanent error marks the item failed and continues', async () => {
     await seedLocalSale('sale-a');
     await seedLocalSale('sale-b');

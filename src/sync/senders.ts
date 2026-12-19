@@ -125,6 +125,7 @@ async function sendRecordTabPayment(
       p_amount: fromCents(payload.amount_cents),
       p_method: payload.method,
       p_reference: payload.reference,
+      p_id: payload.id ?? null,
     }),
     REQUEST_TIMEOUT_MS,
   );
