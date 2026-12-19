@@ -22,9 +22,22 @@ import type { SettingRow } from '@/types/db';
 
 const PAGE_SIZE = 1000;
 const REQUEST_TIMEOUT_MS = 15_000;
+// Re-read a 2-minute overlap before the stored cursor so rows that commit late
+// (with a slightly older updated_at than the cursor) are never skipped.
+// Upserts are idempotent, so re-reading rows is safe.
+const CURSOR_OVERLAP_MS = 2 * 60 * 1000;
+// Safety cap so offset paging always terminates (~100k rows per pull).
+const MAX_PAGES = 100;
 
 function isOnline(): boolean {
   return typeof navigator === 'undefined' || navigator.onLine !== false;
+}
+
+/** Cursor minus the safe overlap, or the cursor itself if it is not a valid date. */
+export function cursorFloor(cursor: string): string {
+  const parsed = Date.parse(cursor);
+  if (!Number.isFinite(parsed)) return cursor;
+  return new Date(parsed - CURSOR_OVERLAP_MS).toISOString();
 }
 
 function parseRows<S extends ZodTypeAny>(schema: S, data: unknown): ZodInfer<S>[] {
@@ -53,28 +66,42 @@ async function pullIncremental<S extends ZodTypeAny>(opts: {
   table: 'products' | 'stock_levels';
   schema: S;
   cursorKey: string;
+  tieBreaker: 'id' | 'product_id';
   save: (rows: ZodInfer<S>[]) => Promise<void>;
 }): Promise<void> {
   const stored = await getMeta<unknown>(opts.cursorKey, null);
-  let cursor: string | null = typeof stored === 'string' && stored !== '' ? stored : null;
+  const storedCursor = typeof stored === 'string' && stored !== '' ? stored : null;
+  // Floor is fixed for the whole pull so offset paging stays consistent.
+  const floor = storedCursor !== null ? cursorFloor(storedCursor) : null;
+  let cursor = storedCursor;
 
-  for (;;) {
+  let offset = 0;
+  for (let pageNo = 0; pageNo < MAX_PAGES; pageNo += 1) {
     const base = supabase
       .from(opts.table)
       .select('*')
       .order('updated_at', { ascending: true })
-      .limit(PAGE_SIZE);
-    const query = cursor !== null ? base.gt('updated_at', cursor) : base;
-    const { data, error } = await withTimeout(query, REQUEST_TIMEOUT_MS);
+      .order(opts.tieBreaker, { ascending: true });
+    const filtered = floor !== null ? base.gte('updated_at', floor) : base;
+    const { data, error } = await withTimeout(
+      filtered.range(offset, offset + PAGE_SIZE - 1),
+      REQUEST_TIMEOUT_MS,
+    );
     if (error) throw error;
     const raw = Array.isArray(data) ? data : [];
     const page = parseRows(opts.schema, raw);
     if (page.length > 0) await opts.save(page);
 
+    // Advance the stored cursor forward only; re-read overlap rows must never
+    // move it backwards.
     const max = maxUpdatedAt(raw);
-    if (raw.length < PAGE_SIZE || max === null || (cursor !== null && max <= cursor)) break;
-    cursor = max;
-    await setMeta(opts.cursorKey, cursor);
+    if (max !== null && (cursor === null || max > cursor)) {
+      cursor = max;
+      await setMeta(opts.cursorKey, cursor);
+    }
+
+    if (raw.length < PAGE_SIZE) break;
+    offset += PAGE_SIZE;
   }
 }
 
@@ -83,6 +110,7 @@ async function pullProducts(): Promise<void> {
     table: 'products',
     schema: productRowSchema,
     cursorKey: META.cursorProducts,
+    tieBreaker: 'id',
     save: async (rows) => {
       await db.products.bulkPut(rows);
     },
@@ -94,6 +122,7 @@ async function pullStockLevels(): Promise<void> {
     table: 'stock_levels',
     schema: stockLevelRowSchema,
     cursorKey: META.cursorStockLevels,
+    tieBreaker: 'product_id',
     save: async (rows) => {
       await db.stockLevels.bulkPut(rows);
     },
