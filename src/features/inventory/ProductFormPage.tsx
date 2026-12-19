@@ -11,7 +11,7 @@ import { supabase } from '@/lib/supabase';
 import { parseAmountToCents, fromCents } from '@/lib/money';
 import { parseQuantity } from '@/lib/quantity';
 import { friendlyError } from '@/lib/errors';
-import { uploadProductImage, deleteProductImage } from '@/lib/storage';
+import { uploadProductImage, deleteProductImage, productImageStoragePath } from '@/lib/storage';
 import { db } from '@/db/dexie';
 import { z } from 'zod';
 import type { ProductRow, CategoryRow } from '@/types/db';
@@ -269,7 +269,14 @@ export function ProductFormPage({ productId }: ProductFormPageProps): JSX.Elemen
       // ---------- image upload / removal ----------
       let imageUrl: string | null = null;
       if (removeExistingImage && saved.image_url) {
-        await deleteProductImage(saved.image_url);
+        const storagePath = productImageStoragePath(saved.image_url);
+        if (storagePath) {
+          try {
+            await deleteProductImage(storagePath);
+          } catch {
+            // Best-effort cleanup; the product row is still cleared below.
+          }
+        }
         imageUrl = null;
       } else if (imageFile) {
         const uploaded = await uploadProductImage(saved.id, imageFile);
