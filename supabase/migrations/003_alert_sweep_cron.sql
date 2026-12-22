@@ -9,15 +9,11 @@
 --   sending, so retries cannot loop forever.
 --
 -- BEFORE YOU RUN THIS
---   1. Deploy the function:  supabase functions deploy notify-owners
---   2. Set its secrets:      supabase secrets set WEBHOOK_SECRET=... \
---                              VAPID_PUBLIC_KEY=... VAPID_PRIVATE_KEY=... VAPID_SUBJECT=...
---   3. Enable the extensions in the Supabase dashboard:
---        Database -> Extensions -> enable "pg_cron" and "pg_net"
---   4. Replace BOTH placeholders below:
---        <PROJECT_REF>     your Supabase project ref (the part before .supabase.co)
---        <WEBHOOK_SECRET>  the same value you set for the WEBHOOK_SECRET secret
---      NEVER commit a real secret. This file is only a template.
+--   1. Run migration 005 first: it installs pg_net and stores the function
+--      URL + webhook secret in Supabase Vault (alert_webhook_url,
+--      alert_webhook_secret). This migration reads them from there, so it
+--      contains no project ref and no secret.
+--   2. Deploy the function with --no-verify-jwt (see 005).
 --
 -- Run the WHOLE file once in Supabase Dashboard -> SQL Editor.
 -- To stop the cron later:
@@ -25,7 +21,38 @@
 -- =====================================================================
 
 create extension if not exists pg_cron;
-create extension if not exists pg_net;
+
+-- Reads the URL + secret from Vault at run time, so rotating the secret
+-- needs no change here.
+create or replace function public.alert_sweep_ping()
+returns void
+language plpgsql
+security definer
+set search_path = public, net
+as $$
+declare
+  v_url    text;
+  v_secret text;
+begin
+  select decrypted_secret into v_url
+    from vault.decrypted_secrets where name = 'alert_webhook_url';
+  select decrypted_secret into v_secret
+    from vault.decrypted_secrets where name = 'alert_webhook_secret';
+
+  if v_url is null or v_secret is null then
+    raise warning 'alert_sweep_ping: alert_webhook_url/secret missing from vault';
+    return;
+  end if;
+
+  perform net.http_post(
+    url     := v_url,
+    headers := jsonb_build_object('Content-Type', 'application/json', 'x-webhook-secret', v_secret),
+    body    := '{"mode":"sweep"}'::jsonb,
+    timeout_milliseconds := 10000
+  );
+end $$;
+
+revoke execute on function public.alert_sweep_ping() from public, anon, authenticated;
 
 -- Replace the job if this migration is re-run.
 do $$
@@ -38,17 +65,7 @@ end $$;
 select cron.schedule(
   'notify-owners-sweep',
   '*/5 * * * *',
-  $$
-  select net.http_post(
-    url := 'https://<PROJECT_REF>.supabase.co/functions/v1/notify-owners',
-    headers := jsonb_build_object(
-      'Content-Type', 'application/json',
-      'x-webhook-secret', '<WEBHOOK_SECRET>'
-    ),
-    body := '{"mode":"sweep"}'::jsonb,
-    timeout_milliseconds := 10000
-  ) as request_id;
-  $$
+  'select public.alert_sweep_ping()'
 );
 
 -- Verify the job is scheduled:

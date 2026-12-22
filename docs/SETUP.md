@@ -14,7 +14,8 @@
 3. **Fresh projects: do not run `supabase/migrations/002_sync_safety.sql`.** It is only for projects
    created before sync-safety existed — same for `supabase/migrations/004_receipt_payment_difference.sql`
    (adds `payment_difference` to `get_receipt`). Older projects should run any unapplied files in
-   `supabase/migrations/` (`002`, then `004`; `003` is the cron template in step 5).
+   `supabase/migrations/` (`002`, then `004`). **Every** project, fresh or old, still needs
+   `003` (alert sweep cron) and `005` (alerts webhook) from steps 4–5 below.
 4. Optional: `supabase/seed_demo.sql` (demo products/stock) and `supabase/storage.sql`
    (public `product-images` bucket for product image uploads).
 
@@ -72,23 +73,29 @@ npx supabase functions deploy notify-owners --no-verify-jwt
 npx supabase functions deploy create-staff
 ```
 
-4. **Database → Webhooks → Create**: table `public.alerts`, event **Insert**, type
-   **Supabase Edge Function** → `notify-owners`, HTTP header
-   `x-webhook-secret: <the same WEBHOOK_SECRET>`.
+4. Create the `alerts` INSERT webhook. Preferred: open `supabase/migrations/005_alert_webhook.sql`,
+   replace `<PROJECT_REF>` and `<WEBHOOK_SECRET>`, and run it in the **SQL Editor**. It stores the
+   URL and secret in Supabase Vault and creates the trigger, so the repo matches the live project.
+   (The dashboard alternative — **Database → Webhooks → Create**, table `public.alerts`, event
+   **Insert**, type **Supabase Edge Function** → `notify-owners`, header
+   `x-webhook-secret: <the same WEBHOOK_SECRET>` — does the same thing, but only in the dashboard.)
+
+   `notify-owners` must be deployed with `--no-verify-jwt`: the gateway would otherwise reject the
+   database's POST for having no `Authorization` header, and the function never runs.
 
 Full secret reference: `supabase/functions/README.md`.
 
 ---
 
-## 5. Alert Sweep Cron (migration 003 template)
+## 5. Alert Sweep Cron (migration 003)
 
 `notify-owners` sends low-stock alerts on webhook. Calling it with `{"mode":"sweep"}` retries alerts
 still having `processed_at IS NULL`; alerts older than 24h are marked processed without sending.
 
-1. Enable `pg_cron` and `pg_net` in **Database → Extensions**.
-2. Open `supabase/migrations/003_alert_sweep_cron.sql`, replace `<PROJECT_REF>` and
-   `<WEBHOOK_SECRET>`, and run the whole file in the **SQL Editor**. It calls the function with
-   `{"mode":"sweep"}` every 5 minutes. This file is only a template — never commit a filled-in copy.
+1. No manual extension setup: the SQL below installs `pg_cron` itself.
+2. Run `supabase/migrations/003_alert_sweep_cron.sql` in the **SQL Editor** after migration 005. It
+   reads the function URL and secret from Vault, so the file contains no project ref and no secret,
+   and calls the function with `{"mode":"sweep"}` every 5 minutes.
 3. Verify:
 
 ```sql

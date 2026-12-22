@@ -98,7 +98,8 @@ src/
   sw.ts          Service worker (precache, push, notification click)
 supabase/
   schema.sql     Full database: tables, indexes, RLS, RPCs, views, triggers
-  migrations/    002 sync safety, 003 alert sweep cron template, 004 receipt payment_difference
+  migrations/    002 sync safety, 003 alert sweep cron, 004 receipt payment_difference,
+                 005 alerts webhook trigger
   functions/     Edge Functions (notify-owners, create-staff) and shared helpers
   seed_demo.sql  Optional demo data for a test project
 docs/            Setup, deploy, user guide, contracts, assumptions, QA

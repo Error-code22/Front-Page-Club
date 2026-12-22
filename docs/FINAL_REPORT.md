@@ -133,10 +133,11 @@ Required client environment variables (`.env`, never committed):
 - `VITE_VAPID_PUBLIC_KEY` — optional, for push notifications
 
 Backend: run `supabase/schema.sql`, create the owner user, turn off sign-ups, deploy `notify-owners`
-(`--no-verify-jwt`) and `create-staff`, configure the `alerts` INSERT webhook, and run the migration
-003 cron template with real `<PROJECT_REF>` / `<WEBHOOK_SECRET>` values. Existing projects should
-also apply `migrations/002_sync_safety.sql` and `migrations/004_receipt_payment_difference.sql` if not
-already applied; fresh projects get both from `schema.sql`.
+(`--no-verify-jwt`) and `create-staff`, then apply `migrations/002_sync_safety.sql`,
+`migrations/004_receipt_payment_difference.sql`, `migrations/005_alert_webhook.sql` (the `alerts`
+INSERT webhook, with URL and secret held in Vault) and `migrations/003_alert_sweep_cron.sql` (the
+5-minute retry sweep). Existing projects must run 002 and 004 if they were created before those
+changes; fresh projects get both from `schema.sql`, but still need 003 and 005.
 
 ---
 
@@ -162,7 +163,7 @@ already applied; fresh projects get both from `schema.sql`.
 
 **Post-release steps:**
 
-1. On existing databases, apply unrun migrations (`002` if pre-sync-safety, `004` for the receipt
-   mismatch field) and run the filled-in migration 003 cron template.
+1. On existing databases, apply any unrun migrations: `002` if pre-sync-safety, `004` for the receipt
+   mismatch field, `005` for the alerts webhook, `003` for the retry sweep.
 2. Apply `supabase/storage.sql`, deploy both Edge Functions, and set VAPID/notification secrets.
 3. Train staff on Sell, Stock, Shifts and the manager dashboard; monitor Sync Issues in production.

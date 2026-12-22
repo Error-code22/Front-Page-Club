@@ -77,11 +77,19 @@ supabase functions deploy notify-owners create-staff
 
 ## Database Webhook setup
 
-Supabase Dashboard → **Database** → **Webhooks** → **Create a new hook**:
+Preferred: run `supabase/migrations/005_alert_webhook.sql` (replace `<PROJECT_REF>` and
+`<WEBHOOK_SECRET>`). It installs `pg_net`, stores the URL and secret in Supabase Vault, and creates
+an `alerts` INSERT trigger that POSTs to this function. Because the values live in Vault, rotating
+`WEBHOOK_SECRET` only needs the function secret and the vault secret updated.
+
+Dashboard alternative: **Database** → **Webhooks** → **Create a new hook**:
 
 - Table: `public.alerts`; Events: **Insert**
 - Type: **Supabase Edge Function** → function `notify-owners`
 - HTTP header: `x-webhook-secret: <same value as WEBHOOK_SECRET>`
+
+Either way the function must be deployed with `--no-verify-jwt`; otherwise the gateway rejects the
+database's POST for having no `Authorization` header and the function never runs.
 
 The webhook body is the standard `{ type: 'INSERT', table: 'alerts', record: { ... } }`
 payload. `notify-owners` verifies `type === 'INSERT'` and `table === 'alerts'`
