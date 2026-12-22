@@ -70,7 +70,16 @@ export function LoginPage(): ReactElement {
     <main className="flex min-h-screen flex-col items-center justify-center bg-bg px-4 py-8">
       <div className="w-full max-w-sm">
         <div className="mb-6 text-center">
-          <h1 className="text-3xl font-extrabold tracking-tight text-brand">{env.appName}</h1>
+          <h1 className="flex justify-center">
+            <img
+              src="/brand/logo.png"
+              alt={env.appName}
+              width={512}
+              height={465}
+              draggable={false}
+              className="h-24 w-auto sm:h-28"
+            />
+          </h1>
           <p className="mt-1 text-sm text-muted">Staff login</p>
         </div>
 

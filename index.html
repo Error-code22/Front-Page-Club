@@ -2,14 +2,170 @@
 <html lang="en" class="dark">
   <head>
     <meta charset="UTF-8" />
-    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="icon" href="/favicon.ico" sizes="any" />
+    <link rel="icon" type="image/png" href="/favicon.png" sizes="64x64" />
     <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
     <meta name="theme-color" content="#0b0f14" />
     <meta name="description" content="Front Page Club — offline-first point of sale" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <meta name="apple-mobile-web-app-title" content="Front Page Club" />
     <title>Front Page Club</title>
+    <style>
+      /*
+       * Critical boot-splash styles. Kept inline so the branded splash paints
+       * before the JS/CSS bundles load. SplashScreen.tsx reuses these classes,
+       * so keep the markup/class names in sync.
+       */
+      html,
+      body {
+        margin: 0;
+        background: #0b0f14;
+      }
+      .boot-splash {
+        position: fixed;
+        inset: 0;
+        z-index: 9999;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        overflow: hidden;
+        padding: 24px;
+        background:
+          radial-gradient(58% 42% at 38% 36%, rgba(245, 158, 11, 0.22), transparent 70%),
+          radial-gradient(52% 40% at 62% 40%, rgba(34, 197, 94, 0.22), transparent 70%), #070809;
+        color: #f1f5f9;
+        font-family:
+          system-ui,
+          -apple-system,
+          'Segoe UI',
+          Roboto,
+          'Helvetica Neue',
+          Arial,
+          sans-serif;
+        transition:
+          opacity 0.4s ease,
+          visibility 0.4s ease;
+      }
+      .boot-splash--hidden {
+        opacity: 0;
+        visibility: hidden;
+        pointer-events: none;
+      }
+      .boot-splash__glow {
+        position: absolute;
+        width: min(72vw, 540px);
+        aspect-ratio: 1 / 1;
+        border-radius: 9999px;
+        background: radial-gradient(
+          circle,
+          rgba(245, 158, 11, 0.18),
+          rgba(34, 197, 94, 0.14) 45%,
+          transparent 70%
+        );
+        filter: blur(22px);
+      }
+      .boot-splash__logo {
+        position: relative;
+        width: min(58vw, 420px);
+        max-height: 42vh;
+        object-fit: contain;
+        filter: drop-shadow(0 14px 44px rgba(0, 0, 0, 0.6));
+        animation: boot-logo-in 0.55s cubic-bezier(0.2, 0.7, 0.3, 1) both;
+      }
+      .boot-splash__bar {
+        position: relative;
+        width: min(72vw, 560px);
+        height: 12px;
+        margin-top: 40px;
+        overflow: hidden;
+        border: 1px solid rgba(255, 255, 255, 0.16);
+        border-radius: 9999px;
+        background: rgba(255, 255, 255, 0.06);
+        box-shadow:
+          inset 0 1px 3px rgba(0, 0, 0, 0.65),
+          0 0 20px rgba(245, 158, 11, 0.12);
+      }
+      .boot-splash__bar span {
+        display: block;
+        width: 38%;
+        height: 100%;
+        border-radius: inherit;
+        background: linear-gradient(90deg, #f59e0b, #fbbf24 45%, #34d399);
+        box-shadow: 0 0 14px rgba(52, 211, 153, 0.45);
+        animation: boot-bar 1.5s ease-in-out infinite;
+      }
+      .boot-splash__text {
+        position: relative;
+        margin: 16px 0 0;
+        font-size: 14px;
+        font-weight: 500;
+        letter-spacing: 0.01em;
+        color: rgba(255, 255, 255, 0.82);
+        animation: boot-pulse 1.5s ease-in-out infinite;
+      }
+      @keyframes boot-logo-in {
+        from {
+          opacity: 0;
+          transform: translateY(8px) scale(0.96);
+        }
+        to {
+          opacity: 1;
+          transform: none;
+        }
+      }
+      @keyframes boot-bar {
+        0% {
+          transform: translateX(-105%);
+        }
+        60% {
+          transform: translateX(75%);
+        }
+        100% {
+          transform: translateX(245%);
+        }
+      }
+      @keyframes boot-pulse {
+        0%,
+        100% {
+          opacity: 0.55;
+        }
+        50% {
+          opacity: 1;
+        }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .boot-splash__logo,
+        .boot-splash__bar span,
+        .boot-splash__text {
+          animation: none;
+        }
+        .boot-splash__bar span {
+          width: 72%;
+        }
+        .boot-splash__text {
+          opacity: 0.9;
+        }
+      }
+    </style>
   </head>
   <body class="bg-bg text-fg">
+    <div id="boot-splash" class="boot-splash" role="status" aria-live="polite">
+      <div class="boot-splash__glow" aria-hidden="true"></div>
+      <img
+        class="boot-splash__logo"
+        src="/brand/logo.png"
+        alt="Front Page Club"
+        width="512"
+        height="465"
+        draggable="false"
+      />
+      <div class="boot-splash__bar" aria-hidden="true"><span></span></div>
+      <p class="boot-splash__text">Loading POS…</p>
+    </div>
     <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>
   </body>

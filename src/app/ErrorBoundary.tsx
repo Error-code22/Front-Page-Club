@@ -1,6 +1,7 @@
 import { Component } from 'react';
 import type { ErrorInfo, ReactNode } from 'react';
 import { AlertTriangle } from 'lucide-react';
+import { dismissBootSplash } from '@/lib/bootSplash';
 
 interface ErrorBoundaryProps {
   children: ReactNode;
@@ -24,6 +25,7 @@ export class ErrorBoundary extends Component<ErrorBoundaryProps, ErrorBoundarySt
   componentDidCatch(error: Error, info: ErrorInfo): void {
     // Keep diagnostics in the console only (never log customer data).
     console.error('Front Page Club crashed:', error.message, info.componentStack);
+    dismissBootSplash();
   }
 
   private handleReload = (): void => {

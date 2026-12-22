@@ -63,7 +63,7 @@ describe('RequireRole', () => {
     );
 
     expect(screen.getByRole('status')).toBeInTheDocument();
-    expect(screen.getByText('Front Page Club')).toBeInTheDocument();
+    expect(screen.getByRole('img', { name: 'Front Page Club' })).toBeInTheDocument();
     expect(screen.queryByText('secret')).not.toBeInTheDocument();
   });
 

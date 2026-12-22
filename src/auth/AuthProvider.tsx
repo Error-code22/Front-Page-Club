@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { ReactElement, ReactNode } from 'react';
 import { supabase } from '@/lib/supabase';
+import { dismissBootSplash } from '@/lib/bootSplash';
 import { useSettings } from '@/db/hooks';
 import type { AuthContextValue, CachedProfile } from '@/types/domain';
 import { AuthContext } from './context';
@@ -38,6 +39,12 @@ export function AuthProvider({ children }: { children: ReactNode }): ReactElemen
     statusRef.current = next;
     setStatus(next);
   }, []);
+
+  // Hand control from the static index.html splash to the app once auth is
+  // resolved (signed in, signed out or deactivated).
+  useEffect(() => {
+    if (status !== 'loading') dismissBootSplash();
+  }, [status]);
 
   const applySignedOut = useCallback(
     (noticeMessage: string | null): void => {

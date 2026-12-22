@@ -19,9 +19,14 @@ export function SideNav({ role, alertCount = 0 }: SideNavProps): JSX.Element {
   return (
     <aside className="fixed inset-y-0 left-0 z-30 hidden w-60 flex-col border-r border-border bg-surface lg:flex">
       <div className="flex h-14 items-center gap-2 border-b border-border px-4">
-        <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-brand text-sm font-black text-brand-fg">
-          FP
-        </span>
+        <img
+          src="/brand/logo.png"
+          alt=""
+          width={512}
+          height={465}
+          draggable={false}
+          className="h-9 w-9 shrink-0 object-contain"
+        />
         <span className="truncate text-base font-bold tracking-tight text-fg">{clubName}</span>
       </div>
 

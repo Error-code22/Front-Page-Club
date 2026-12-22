@@ -1,7 +1,7 @@
 import type { ReactElement, ReactNode } from 'react';
 import { Link, Navigate, useLocation } from 'react-router-dom';
 import { ShieldAlert } from 'lucide-react';
-import { APP_NAME } from '@/lib/env';
+import { SplashScreen } from '@/app/SplashScreen';
 import type { UserRole } from '@/types/db';
 import { useAuth } from './useAuth';
 
@@ -21,17 +21,7 @@ export function RequireRole({ roles, children }: RequireRoleProps): ReactElement
   const location = useLocation();
 
   if (status === 'loading') {
-    return (
-      <div
-        role="status"
-        aria-live="polite"
-        className="flex min-h-screen flex-col items-center justify-center gap-4 bg-bg p-6"
-      >
-        <p className="text-xl font-bold tracking-tight text-brand">{APP_NAME}</p>
-        <div className="h-2 w-40 animate-pulse rounded-full bg-surface-2" aria-hidden="true" />
-        <span className="sr-only">Loading…</span>
-      </div>
-    );
+    return <SplashScreen />;
   }
 
   if (status === 'signed_out' || !role) {

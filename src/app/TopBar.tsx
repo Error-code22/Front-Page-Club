@@ -89,9 +89,14 @@ export function TopBar(): JSX.Element {
     <header className="safe-top sticky top-0 z-30 border-b border-border bg-surface/95 backdrop-blur">
       <div className="mx-auto flex h-14 w-full max-w-6xl items-center gap-2 px-3 sm:px-6">
         <Link to="/" className="flex min-w-0 items-center gap-2" aria-label={`${clubName} — Sell`}>
-          <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-brand text-sm font-black text-brand-fg">
-            FP
-          </span>
+          <img
+            src="/brand/logo.png"
+            alt=""
+            width={512}
+            height={465}
+            draggable={false}
+            className="h-9 w-9 shrink-0 object-contain"
+          />
           <span className="truncate text-base font-bold tracking-tight text-fg">{clubName}</span>
         </Link>
 
